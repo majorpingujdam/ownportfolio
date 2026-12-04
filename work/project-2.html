@@ -452,6 +452,40 @@
         </figure>
       </section>
 
+
+      <!-- THE SETUP SEQUENCE -->
+      <section class="cs" id="setup">
+        <p class="cs__eyebrow">the device, up close</p>
+        <h2 class="cs__display">Six minutes that decide the session</h2>
+        <div class="cs__prose">
+          <p>
+            The blueprint says &ldquo;caregiver sets up the device&rdquo; in one cell.
+            This is what sits inside that cell &mdash; the sequence a family member
+            performs every morning, having been handed a manual. Step through it, or
+            click a part of the drawing.
+          </p>
+        </div>
+
+        <div class="awsk" id="aw-sk-root" data-mode="b">
+          <div class="awsk__bar">
+            <div class="awsk__modes" role="group" aria-label="Choose a version">
+              <button type="button" data-m="b" class="is-on" aria-pressed="true">What happens now</button>
+              <button type="button" data-m="a" aria-pressed="false">What home mode does</button>
+            </div>
+            <p class="awsk__hint">Click a part of the sketch</p>
+          </div>
+
+          <div class="awsk__body" id="aw-sk"></div>
+        </div>
+
+        <p class="cs__note">
+          <em>Note:</em> the drawing is a schematic of a generic lower-limb exoskeleton,
+          not a technical illustration of the AiWalker. The left column is what I
+          observed; the right is my proposed home mode, and like the rest of the
+          service layer it is a proposal rather than shipped work.
+        </p>
+      </section>
+
       <!-- REFLECTIONS -->
       <section class="cs">
         <p class="cs__eyebrow">reflections</p>
@@ -552,6 +586,7 @@
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js" defer></script>
   <script src="aiwalker.js" defer></script>
   <script src="aiwalker-blueprint.js" defer></script>
+  <script src="aiwalker-sketch.js" defer></script>
 
 </body>
 </html>

@@ -3213,3 +3213,131 @@ body.is-exiting { opacity: 0; transition: opacity .35s var(--ease); }
 @media (prefers-reduced-motion: reduce) {
   .awbp__cell, .awbp__ctrls button { transition: none; }
 }
+
+
+/* ---------- AiWalker: setup-sequence sketch ---------- */
+.awsk {
+  margin-top: 2rem;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  background: var(--bg-soft);
+  padding: clamp(1.1rem, 2.5vw, 1.75rem);
+}
+.awsk__bar {
+  display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 0.75rem 1.5rem;
+  padding-bottom: 1.25rem; border-bottom: 1px solid var(--rule);
+}
+.awsk__modes { display: flex; gap: 0.4rem; }
+.awsk__modes button {
+  font-family: var(--mono); font-size: 0.7rem;
+  padding: 0.42rem 0.9rem;
+  border: 1px solid var(--rule); border-radius: 999px;
+  background: #fff; color: var(--ink-2); cursor: pointer;
+  transition: all 0.2s var(--ease);
+}
+.awsk__modes button:hover { border-color: var(--ink-3); color: var(--ink); }
+.awsk__modes button.is-on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.awsk__hint {
+  font-family: var(--mono); font-size: 0.66rem;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--ink-3); margin: 0;
+}
+
+.awsk__body {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  padding-top: 1.5rem;
+}
+@media (max-width: 800px) { .awsk__body { grid-template-columns: 1fr; } }
+
+.awsk__stage { display: flex; flex-direction: column; gap: 0.75rem; }
+.awsk__svg { width: 100%; height: auto; max-height: 420px; display: block; }
+.awsk__cap {
+  font-family: var(--mono); font-size: 0.62rem; line-height: 1.7;
+  color: var(--ink-3); margin: 0; max-width: 34ch;
+}
+
+/* the drawing itself */
+.awsk__body ellipse, .awsk__p rect, .awsk__p circle, .awsk__p path {
+  fill: none; stroke: var(--ink-3); stroke-width: 1.6;
+  stroke-linecap: round; stroke-linejoin: round;
+  transition: stroke 0.3s var(--ease), stroke-width 0.3s var(--ease);
+}
+.awsk__p { cursor: pointer; }
+.awsk__p.is-on rect, .awsk__p.is-on circle, .awsk__p.is-on path {
+  stroke: var(--red); stroke-width: 2.6;
+}
+.awsk__p:not(.is-on):hover rect,
+.awsk__p:not(.is-on):hover circle,
+.awsk__p:not(.is-on):hover path { stroke: var(--ink-2); }
+.awsk[data-mode="a"] .awsk__p.is-on rect,
+.awsk[data-mode="a"] .awsk__p.is-on circle,
+.awsk[data-mode="a"] .awsk__p.is-on path { stroke: var(--green); }
+
+.awsk__body circle, .awsk__body path { }
+.awsk__body .awsk__body { }
+.awsk__svg .awsk__body,
+.awsk__svg g.awsk__body { }
+.awsk__svg .awsk__body circle,
+.awsk__svg .awsk__body path {
+  fill: none; stroke: #dcdcd8; stroke-width: 1.2;
+  stroke-dasharray: 3 4; stroke-linecap: round;
+}
+
+/* annotation */
+.awsk__ann { transition: opacity 0.3s var(--ease); }
+.awsk__lead {
+  fill: none; stroke: var(--ink); stroke-width: 1;
+  transition: d 0.35s var(--ease);
+}
+.awsk__pin { fill: var(--ink); stroke: none; }
+.awsk[data-mode="a"] .awsk__lead { stroke: var(--green); }
+.awsk[data-mode="a"] .awsk__pin { fill: var(--green); }
+.awsk__lbl {
+  font-family: var(--mono); font-size: 10px;
+  fill: var(--ink); letter-spacing: 0.02em;
+}
+
+/* steps */
+.awsk__side { min-width: 0; display: flex; flex-direction: column; }
+.awsk__steps { list-style: none; margin: 0; padding: 0; }
+.awsk__steps li + li { border-top: 1px solid var(--rule); }
+.awsk__steps button {
+  display: grid; grid-template-columns: 2rem minmax(0, 1fr);
+  align-items: center; gap: 0.6rem;
+  width: 100%; padding: 0.6rem 0.4rem;
+  border: none; background: transparent; text-align: left;
+  cursor: pointer; font: inherit;
+  transition: background 0.18s var(--ease);
+}
+.awsk__steps button:hover { background: #f1f1ee; }
+.awsk__steps button.is-on { background: #ebebe7; }
+.awsk__i {
+  font-family: var(--mono); font-size: 0.68rem; color: var(--ink-3);
+}
+.awsk__steps button.is-on .awsk__i { color: var(--red); }
+.awsk[data-mode="a"] .awsk__steps button.is-on .awsk__i { color: var(--green); }
+.awsk__n { font-size: 0.88rem; color: var(--ink-2); line-height: 1.3; }
+.awsk__steps button.is-on .awsk__n { color: var(--ink); font-weight: 500; }
+
+.awsk__read {
+  margin-top: 1.25rem; padding-top: 1.25rem;
+  border-top: 1px solid var(--rule); flex: 1;
+}
+.awsk__tag {
+  font-family: var(--mono); font-size: 0.64rem;
+  text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--red); margin: 0 0 0.5rem;
+}
+.awsk[data-mode="a"] .awsk__tag { color: var(--green); }
+.awsk__txt {
+  font-size: 0.95rem; line-height: 1.6; color: var(--ink-2);
+  margin: 0; max-width: 50ch; min-height: 7.5em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .awsk__p rect, .awsk__p circle, .awsk__p path,
+  .awsk__lead, .awsk__ann { transition: none; }
+}
