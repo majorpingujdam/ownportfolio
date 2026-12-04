@@ -44,6 +44,27 @@
         <img loading="lazy" decoding="async" src="../work-2-logo.png" alt="Beijing Ai-Robotics" />
       </div>
 
+      <!-- HOOK -->
+      <section class="cs aw-hook">
+        <p class="cs__eyebrow">why this project</p>
+        <p class="aw-hook__lead">I went there to study the hardware.</p>
+        <div class="cs__prose">
+          <p>
+            At Beijing Ai-Robotics I ran a survey of <strong>103 rehabilitation patients</strong>
+            across regions, expecting complaints about weight, battery life and price. That is
+            what a device company asks about, and it is what I was sent to find.
+          </p>
+          <p>
+            The hardware was fine. Almost every serious problem lived in one unmanaged moment:
+            the day the device went home, and a family member inherited a therapist's job.
+          </p>
+          <p class="aw-hook__turn">
+            I had been benchmarking the wrong thing. So before proposing anything, I went to the
+            published research to find out how big that moment actually is.
+          </p>
+        </div>
+      </section>
+
       <!-- BACKGROUND -->
       <section class="cs">
         <p class="cs__eyebrow">background</p>
@@ -61,6 +82,206 @@
       <figure class="project__hero" style="margin-top:2rem; transform: scale(0.88); transform-origin: left center;">
         <img loading="lazy" decoding="async" src="../Photos/Ai-robotics/002.png" alt="Beijing Ai-Robotics exoskeleton" />
       </figure>
+
+
+      <!-- SECONDARY RESEARCH 01: SCALE -->
+      <section class="cs" id="scale">
+        <p class="cs__eyebrow">secondary research 01 &middot; scale</p>
+        <h2 class="cs__display">How many people is this?</h2>
+        <div class="cs__prose">
+          <p>
+            My 103 responses told me <em>where</em> people struggled. They could not tell me
+            whether it mattered nationally. The first figure I found reframed the whole project:
+            of every country on earth, <strong>China carries the highest lifetime risk of stroke</strong>.
+          </p>
+        </div>
+
+        <div class="aw-atlas" id="aw-atlas">
+          <div class="aw-atlas__head">
+            <p class="aw-atlas__lede">
+              Lifetime risk of having a stroke from age&nbsp;25 &mdash; the ten highest countries
+              in the world, 2016.
+            </p>
+            <p class="aw-atlas__hint" id="aw-hint">Select a country</p>
+          </div>
+
+          <div class="aw-atlas__body">
+            <div class="aw-atlas__mapwrap">
+              <svg class="aw-atlas__map" id="aw-map" viewBox="0 0 760 370"
+                   role="img" aria-label="World map showing the ten countries with the highest lifetime risk of stroke"></svg>
+              <p class="aw-atlas__fallback" id="aw-fallback" hidden>
+                The map needs a network connection. The figures are listed below.
+              </p>
+            </div>
+
+            <div class="aw-atlas__read">
+              <p class="aw-atlas__rank-tag" id="aw-rank-tag">1st in the world</p>
+              <h3 class="aw-atlas__name" id="aw-name">China</h3>
+              <p class="aw-atlas__val"><span id="aw-val">39.3</span><span class="aw-atlas__pct">%</span></p>
+              <p class="aw-atlas__say" id="aw-say">
+                Close to <strong>two in every five</strong> people alive at 25 will have a stroke
+                in their lifetime.
+              </p>
+              <div class="aw-dots" id="aw-dots" role="img" aria-live="polite"
+                   aria-label="Grid of 100 figures, 39 highlighted"></div>
+              <p class="aw-atlas__cmp">
+                World average <strong>24.9%</strong>
+                <span class="aw-atlas__cmp-sep">&middot;</span>
+                lowest region named, eastern sub&#8209;Saharan Africa <strong>11.8%</strong>
+              </p>
+            </div>
+          </div>
+
+          <ol class="aw-atlas__list" id="aw-list"></ol>
+
+          <p class="aw-atlas__note">
+            Source: Global Burden of Disease 2016 lifetime-risk study, published in the
+            <em>New England Journal of Medicine</em>, 2018. Figures are for both sexes from age&nbsp;25,
+            via the IHME summary. Countries outside the published top ten are left unshaded &mdash;
+            that is missing data here, not low risk. Macedonia is shown under its current name,
+            North Macedonia.
+          </p>
+        </div>
+      </section>
+
+      <!-- SECONDARY RESEARCH 02: WHERE RECOVERY STALLS -->
+      <section class="cs" id="evidence">
+        <p class="cs__eyebrow">secondary research 02 &middot; where recovery stalls</p>
+        <h2 class="cs__display">Three findings, three different studies</h2>
+        <div class="cs__prose">
+          <p>
+            It is tempting to chain these into one funnel. I have not, because they come from
+            different countries, decades and definitions &mdash; multiplying them would invent a
+            number nobody measured. Each card below keeps its own population. Open one to see
+            what it does and does not cover.
+          </p>
+        </div>
+
+        <ol class="aw-ev" id="aw-ev">
+          <li class="aw-ev__item" data-fill="44">
+            <button class="aw-ev__row" type="button" aria-expanded="false">
+              <span class="aw-ev__num">44<span>%</span></span>
+              <span class="aw-ev__txt">
+                <span class="aw-ev__head">go straight home with no rehabilitation at all</span>
+                <span class="aw-ev__sub">of stroke survivors &middot; United States</span>
+              </span>
+              <span class="aw-ev__chev" aria-hidden="true"></span>
+            </button>
+            <div class="aw-ev__detail">
+              <div class="aw-dots aw-dots--sm" data-dots="44" aria-hidden="true"></div>
+              <p>
+                Neither inpatient nor outpatient services. For these people the handoff is not a
+                weak link in the chain &mdash; it <em>is</em> the chain.
+              </p>
+              <p class="aw-ev__src">
+                Figure cited in a US review of caregiver preparedness. A United States health
+                system, so it does not transfer directly to China; I use it as evidence that the
+                pattern exists, not as a Chinese statistic.
+              </p>
+            </div>
+          </li>
+
+          <li class="aw-ev__item" data-fill="29">
+            <button class="aw-ev__row" type="button" aria-expanded="false">
+              <span class="aw-ev__num">29<span>%</span></span>
+              <span class="aw-ev__txt">
+                <span class="aw-ev__head">still cannot walk unaided when rehabilitation ends</span>
+                <span class="aw-ev__sub">of surviving patients &middot; Copenhagen Stroke Study</span>
+              </span>
+              <span class="aw-ev__chev" aria-hidden="true"></span>
+            </button>
+            <div class="aw-ev__detail">
+              <div class="aw-dots aw-dots--sm" data-dots="29" aria-hidden="true"></div>
+              <p>
+                Of 804 acute patients: 18% finished with no walking function and a further 11%
+                could walk only with assistance. 50% walked independently; 21% died, and are
+                counted separately.
+              </p>
+              <p class="aw-ev__src">
+                Copenhagen Stroke Study, 1995. Three decades old and pre-dates modern
+                thrombectomy, so today's share is probably lower &mdash; I kept it because it
+                reports the full denominator, which newer summaries often do not.
+              </p>
+            </div>
+          </li>
+
+          <li class="aw-ev__item" data-fill="37">
+            <button class="aw-ev__row" type="button" aria-expanded="false">
+              <span class="aw-ev__num">37<span>%</span></span>
+              <span class="aw-ev__txt">
+                <span class="aw-ev__head">could not be reached at all after discharge</span>
+                <span class="aw-ev__sub">of patients followed up &middot; Singapore</span>
+              </span>
+              <span class="aw-ev__chev" aria-hidden="true"></span>
+            </button>
+            <div class="aw-ev__detail">
+              <div class="aw-dots aw-dots--sm" data-dots="37" aria-hidden="true"></div>
+              <p>
+                In a follow-up on home exercise after inpatient rehab, about 57% reported they
+                were still doing it &mdash; and roughly 37% could not be contacted to ask.
+              </p>
+              <p class="aw-ev__src">
+                A quality-improvement study, not a trial. It is the figure that stayed with me:
+                the researchers lost contact with a third of their own patients. Care going dark
+                is visible in the method, not just in the finding.
+              </p>
+            </div>
+          </li>
+        </ol>
+
+        <p class="aw-ev__note">
+          Click a figure to open its source and its limits.
+        </p>
+      </section>
+
+      <!-- SECONDARY RESEARCH 03: CAPACITY -->
+      <section class="cs" id="capacity">
+        <p class="cs__eyebrow">secondary research 03 &middot; capacity</p>
+        <h2 class="cs__display">The clinic was never going to absorb this</h2>
+        <div class="cs__prose">
+          <p>
+            This is the number that settled the brief. Rehabilitation in China is delivered by a
+            workforce that does not exist at the required size &mdash; and will not by 2030, even
+            if every national target is met. Recovery at home is not a product idea. It is the
+            only arithmetic available.
+          </p>
+        </div>
+
+        <div class="aw-cap" id="aw-cap">
+          <div class="aw-cap__ctrls" role="group" aria-label="Choose a scenario">
+            <button type="button" class="is-on" data-v="4.3" data-k="now">China today</button>
+            <button type="button" data-v="9" data-k="bench">International benchmark</button>
+            <button type="button" data-v="12" data-k="t2025">2025 national target</button>
+            <button type="button" data-v="16" data-k="t2030">2030 national plan</button>
+          </div>
+
+          <div class="aw-cap__stage">
+            <div class="aw-cap__grid" id="aw-cap-grid" aria-hidden="true"></div>
+            <p class="aw-cap__scale">rehabilitation therapists per 100,000 people</p>
+          </div>
+
+          <div class="aw-cap__read">
+            <p class="aw-cap__val"><span id="aw-cap-val">4.3</span></p>
+            <p class="aw-cap__say" id="aw-cap-say">
+              Official figure for China &mdash; roughly one therapist for every
+              <strong>23,000 people</strong>, alongside 2.2 rehabilitation physicians per 100,000.
+            </p>
+          </div>
+        </div>
+
+        <figure class="aw-quote">
+          <blockquote><p>&ldquo;Our current supply of rehabilitation can be described as a drop in the bucket.&rdquo;</p></blockquote>
+          <figcaption>Mi Zhongxiang, deputy director, China Rehabilitation Research Center, quoted in <cite>China Daily</cite>, 2024</figcaption>
+        </figure>
+
+        <p class="aw-atlas__note">
+          Current density and the international benchmark (8&ndash;10 therapists per 100,000) as
+          reported by <cite>China Daily</cite>, November 2024, citing official data. The 2025
+          target of 12 per 100,000 is from a 2021 National Health Commission document. The 2030
+          figure converts the October 2026 NHC and NDRC implementation plan&rsquo;s 1.6 therapists
+          per 10,000 people. Targets are goals, not current provision.
+        </p>
+      </section>
 
       <!-- THE PROBLEM -->
       <section class="cs">
@@ -249,6 +470,64 @@
         </p>
       </section>
 
+
+      <!-- SOURCES -->
+      <section class="cs" id="sources">
+        <p class="cs__eyebrow">sources</p>
+        <h2 class="cs__display">Where the secondary figures come from</h2>
+        <ol class="aw-src">
+          <li>
+            <span class="aw-src__n">01</span>
+            <span class="aw-src__b">
+              <strong>Lifetime risk of stroke, by country.</strong>
+              GBD 2016 Lifetime Risk of Stroke Collaborators, &ldquo;Global, Regional, and
+              Country-Specific Lifetime Risks of Stroke, 1990 and 2016&rdquo;,
+              <em>New England Journal of Medicine</em>, 2018. DOI 10.1056/NEJMoa1804492.
+              Country and region figures taken from the IHME summary of the paper.
+            </span>
+          </li>
+          <li>
+            <span class="aw-src__n">02</span>
+            <span class="aw-src__b">
+              <strong>Walking function at the end of rehabilitation.</strong>
+              J&oslash;rgensen et&nbsp;al., &ldquo;Recovery of walking function in stroke patients:
+              the Copenhagen Stroke Study&rdquo;, 1995.
+            </span>
+          </li>
+          <li>
+            <span class="aw-src__n">03</span>
+            <span class="aw-src__b">
+              <strong>Home-exercise adherence and loss of contact after discharge.</strong>
+              Quality-improvement study of a post-discharge self-exercise programme, Singapore,
+              2022.
+            </span>
+          </li>
+          <li>
+            <span class="aw-src__n">04</span>
+            <span class="aw-src__b">
+              <strong>Discharge straight home without rehabilitation.</strong>
+              Figure cited in a United States review of stroke-caregiver preparedness.
+            </span>
+          </li>
+          <li>
+            <span class="aw-src__n">05</span>
+            <span class="aw-src__b">
+              <strong>Rehabilitation workforce density and targets.</strong>
+              <cite>China Daily</cite>, &ldquo;Rehab industry surges to overcome growing pains&rdquo;,
+              November 2024; National Health Commission target document, 2021; NHC and NDRC
+              rehabilitation and nursing care implementation plan, October 2026.
+            </span>
+          </li>
+        </ol>
+        <p class="cs__note">
+          <em>On method:</em> the 103-user survey and the 20+ device benchmark are my own primary
+          research at Beijing Ai-Robotics. Everything in the three sections above is published
+          secondary research, added afterwards to test whether what I saw in 103 people held at
+          national scale. The blueprint, personas and four touchpoints remain my design synthesis
+          &mdash; research delivered, service proposed.
+        </p>
+      </section>
+
     </article>
   </main>
 
@@ -258,5 +537,11 @@
   </footer>
 
   <script src="../script.js"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/d3-array@3.2.4/dist/d3-array.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/dist/d3-geo.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js" defer></script>
+  <script src="aiwalker.js" defer></script>
+
 </body>
 </html>
