@@ -401,41 +401,50 @@
         <p class="cs__eyebrow">service blueprint</p>
         <h2 class="cs__display">How care stays continuous</h2>
 
-        <ul class="cs__legend" aria-label="Legend">
-          <li><span class="cs__sw cs__sw--blue"></span>Hospital</li>
-          <li><span class="cs__sw cs__sw--red"></span>Handoff · break point</li>
-          <li><span class="cs__sw cs__sw--green"></span>Home</li>
-          <li><span class="cs__sw cs__sw--dashed"></span>Design layer</li>
-        </ul>
 
-        <div class="cs__bp">
-          <div class="cs__phase cs__phase--hospital">
-            <span class="cs__phase-tag">Hospital</span>
-            <h3>Therapist-led</h3>
-            <p>Therapist sets up &amp; operates the device. Full guidance on hand.</p>
-          </div>
-          <div class="cs__phase cs__phase--break">
-            <span class="cs__phase-tag">Break point</span>
-            <h3>Handoff</h3>
-            <p>Operating knowledge doesn't transfer with the device. Information gap.</p>
-          </div>
-          <div class="cs__phase cs__phase--home">
-            <span class="cs__phase-tag">Home</span>
-            <h3>Caregiver-led</h3>
-            <p>Family faces the interface alone. No help present.</p>
-          </div>
+        <div class="cs__prose">
+          <p>
+            The blueprint below is the deliverable. Switch between what I observed and
+            what I proposed &mdash; the lanes stay fixed, so what moves is the service,
+            not the diagram.
+          </p>
         </div>
 
-        <div class="cs__designlayer">
-          <p class="cs__designlayer-head">
-            My service interventions · bridging the handoff
+        <div class="awbp" id="aw-bp-root" data-mode="before">
+          <div class="awbp__bar">
+            <div class="awbp__ctrls" role="group" aria-label="Choose a version of the blueprint">
+              <button type="button" data-mode="before" aria-pressed="true">Before</button>
+              <button type="button" data-mode="after" aria-pressed="false">After</button>
+              <button type="button" data-mode="diff" aria-pressed="false">What changed</button>
+            </div>
+            <ul class="awbp__key" aria-label="Key">
+              <li><span class="awbp__k awbp__k--fail">F</span>failure point</li>
+              <li><span class="awbp__k awbp__k--fix">01</span>my intervention</li>
+            </ul>
+          </div>
+
+          <p class="awbp__note" id="aw-bp-note"></p>
+
+          <div id="aw-bp"></div>
+
+          <p class="awbp__read" id="aw-bp-read" role="status" aria-live="polite" hidden></p>
+
+          <p class="awbp__caption">
+            Read down a column for one moment in the journey, across a row for one
+            actor over time. The rules mark where the service becomes invisible to
+            the person using it.
           </p>
-          <ol class="cs__chips">
-            <li><span>01</span>Caregiver onboarding</li>
-            <li><span>02</span>Simplified home-mode UI</li>
-            <li><span>03</span>Remote tele-rehab check-in</li>
-            <li><span>04</span>Error loop → therapist</li>
-          </ol>
+        </div>
+
+        <div class="awbp__insight">
+          <p class="awbp__insight-k">the one that matters</p>
+          <p class="awbp__insight-t">
+            Caregiver onboarding sits in <strong>phase 02, not phase 03</strong>.
+            You cannot train someone on the day they leave &mdash; by discharge the
+            room is busy, the patient is anxious and nobody is listening. The
+            intervention has to land while the therapist is still in the room and
+            the device is still the clinic&rsquo;s problem.
+          </p>
         </div>
 
         <figure class="project__hero" style="margin-top:2rem;">
@@ -542,6 +551,7 @@
   <script src="https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/dist/d3-geo.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js" defer></script>
   <script src="aiwalker.js" defer></script>
+  <script src="aiwalker-blueprint.js" defer></script>
 
 </body>
 </html>
