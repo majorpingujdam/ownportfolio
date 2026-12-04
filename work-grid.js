@@ -70,6 +70,9 @@ const WORK_PROJECTS = [
     img: "Photos/Games/Where%20Is%20My%20Data/Profile.gif", alt: "Where Is My Data", w: 990, h: 988 },
 ];
 
+// How many projects sit on the board before "more" opens the full archive.
+const FEATURED_COUNT = 5;
+
 (function renderWorkGrid() {
   const mounts = document.querySelectorAll("[data-work]");
   if (!mounts.length) return;
@@ -85,7 +88,7 @@ const WORK_PROJECTS = [
     if (p.locked && p.img) {
       return `<div class="card__locked">`
            + `<img class="card__logoimg" src="${esc(p.img)}" alt="${esc(p.alt || p.title)}" `
-           + `width="${p.w}" height="${p.h}" loading="lazy" decoding="async" />`
+           + `width="${p.w}" height="${p.h}" loading="lazy" decoding="async" draggable="false" />`
            + `</div>`;
     }
     if (p.locked && !p.img && !p.video) {
@@ -97,18 +100,85 @@ const WORK_PROJECTS = [
     }
     if (p.video) {
       const poster = p.poster ? ` poster="${esc(p.poster)}"` : "";
-      return `<video src="${esc(p.video)}"${poster} width="${p.w}" height="${p.h}"${reduceMotion ? ' preload="metadata"' : " autoplay"} muted loop playsinline aria-label="${esc(p.label || p.title)}"></video>`;
+      return `<video src="${esc(p.video)}"${poster} width="${p.w}" height="${p.h}"${reduceMotion ? ' preload="metadata"' : " autoplay"} muted loop playsinline draggable="false" aria-label="${esc(p.label || p.title)}"></video>`;
     }
     const pos = p.pos ? ` style="object-position:${esc(p.pos)}"` : "";
-    return `<img src="${esc(p.img)}" alt="${esc(p.alt)}" width="${p.w}" height="${p.h}"${pos} loading="lazy" decoding="async" />`;
+    return `<img src="${esc(p.img)}" alt="${esc(p.alt)}" width="${p.w}" height="${p.h}"${pos} loading="lazy" decoding="async" draggable="false" />`;
   };
 
-  // category value → human label, shown on each card's top row
+  // category value -> human label, shown on each card's top row
   const CAT_LABEL = Object.fromEntries(WORK_FILTERS.map(f => [f.val, f.label]));
   // offset "paper" block colors, cycled per card
   const PALETTE = ["#a7b53f", "#4b63e0", "#b79cf0", "#ff9d7e", "#2fb6a0", "#6cc24a", "#f2b134", "#5d6cf0"];
+  // the board lays sheets out by hand: a fixed tilt and drop per position, so
+  // the table looks scattered but never moves between loads
+  const ROT = [-2.4, 1.7, -1.2, 2.3, -1.8, 1.1];
+  const DY  = [0, 18, -12, 24, 4, -8];
 
-  // clickable category labels (friendly words → WORK_PROJECTS categories)
+  // projects aren't public yet - lock the cards so clicks don't open them
+  const LOCKED = false;
+  const badge = label => `<span class="card__lock" aria-hidden="true">`
+    + `<svg viewBox="0 0 24 24" width="13" height="13"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="4.5" y="10" width="15" height="10" rx="2" fill="currentColor"/></svg>`
+    + `${label}</span>`;
+  const lockBadge = badge("in progress");
+
+  // one card, used by both the board and the archive grid
+  const card = (p, i, onBoard) => {
+    const tilt = onBoard ? `;--rot:${ROT[i % ROT.length]}deg;--dy:${DY[i % DY.length]}px` : "";
+    return `
+      <li class="card${onBoard ? " wb__item" : ""}" data-category="${p.category}"
+          style="--card-accent:${PALETTE[i % PALETTE.length]}${tilt}">
+        ${LOCKED
+          ? `<div class="card__link is-locked" role="link" aria-disabled="true" aria-label="${esc(p.title)} — in progress">`
+          : `<a href="${esc(p.href)}" class="card__link">`}
+          <span class="card__shadow" aria-hidden="true"></span>
+          <div class="card__inner">
+            <div class="card__date">${esc(CAT_LABEL[p.category] || p.category)}</div>
+            <h3 class="card__title">${esc(p.title)}</h3>
+            <div class="card__panel">${media(p)}${LOCKED ? lockBadge + `<span class="card__soon">in progress</span>` : (p.locked ? badge("passcode") : "")}</div>
+            <div class="card__foot">${esc(p.desc)}</div>
+          </div>
+        ${LOCKED ? `</div>` : `</a>`}
+      </li>`;
+  };
+
+  const pad2 = n => String(n).padStart(2, "0");
+  const rest = Math.max(0, WORK_PROJECTS.length - FEATURED_COUNT);
+
+  /* ---------------------------------------------------- the board (default)
+     The first few projects, laid on a drafting table you drag through. */
+  const boardHtml = `
+    <header class="work__head wb__head">
+      <span class="work__head-title">work</span>
+      <div class="wb__meta">
+        <span class="wb__count"><b>${pad2(Math.min(FEATURED_COUNT, WORK_PROJECTS.length))}</b> on the table<span class="wb__count-x"> · ${WORK_PROJECTS.length} in all</span></span>
+        <span class="wb__arrows">
+          <button type="button" class="wb__arrow" data-wb-prev aria-label="Slide the table right" disabled>&#8592;</button>
+          <button type="button" class="wb__arrow" data-wb-next aria-label="Slide the table left">&#8594;</button>
+        </span>
+      </div>
+    </header>
+
+    <div class="wb" data-wb-board>
+      <div class="wb__rail" data-wb-rail tabindex="0" role="region"
+           aria-label="Selected projects. Drag sideways, or use the arrow buttons.">
+        <ol class="wb__row">
+          ${WORK_PROJECTS.slice(0, FEATURED_COUNT).map((p, i) => card(p, i, true)).join("")}
+          <li class="wb__item wb__item--more">
+            <button type="button" class="wb__more" data-wb-more>
+              <span class="wb__more-k">the rest of it</span>
+              <span class="wb__more-n">${pad2(rest)}</span>
+              <span class="wb__more-l">more projects <i aria-hidden="true">&#8594;</i></span>
+            </button>
+          </li>
+        </ol>
+      </div>
+      <div class="wb__prog" aria-hidden="true"><i data-wb-prog></i></div>
+      <p class="wb__hint" data-wb-hint>drag the table sideways &mdash; or use the arrows</p>
+    </div>`;
+
+  /* ------------------------------------------------- the archive (on "more")
+     Everything, in the sortable grid, with the category filters. */
   const CATS = [
     { val: "internship", label: "internships" },
     { val: "product",    label: "products" },
@@ -116,39 +186,23 @@ const WORK_PROJECTS = [
     { val: "generative", label: "art" },
     { val: "gaming",     label: "games" },
   ];
-  const filterHtml = `
-    <header class="work__head">
-      <button type="button" class="work__head-title is-active" data-val="all" aria-label="Show all work">work</button>
-      <div class="work__cats" role="group" aria-label="Filter work by type">
-        ${CATS.map(c => `<button type="button" class="work__cat" data-val="${c.val}">${esc(c.label)}</button>`)
-              .join('<span class="work__cat-sep" aria-hidden="true">·</span>')}
-      </div>
-    </header>`;
+  const archiveHtml = `
+    <div class="work__all" data-work-all hidden>
+      <header class="work__head">
+        <button type="button" class="work__head-title is-active" data-val="all" aria-label="Show all work">everything</button>
+        <div class="work__cats" role="group" aria-label="Filter work by type">
+          ${CATS.map(c => `<button type="button" class="work__cat" data-val="${c.val}">${esc(c.label)}</button>`)
+                .join('<span class="work__cat-sep" aria-hidden="true">·</span>')}
+        </div>
+      </header>
+      <button type="button" class="work__back" data-wb-back>&#8592; back to the table</button>
+      <ol class="grid">
+        ${WORK_PROJECTS.map((p, i) => card(p, i, false)).join("")}
+      </ol>
+    </div>`;
 
-  // projects aren't public yet — lock the cards so clicks don't open them
-  const LOCKED = false;
-  const badge = label => `<span class="card__lock" aria-hidden="true">`
-    + `<svg viewBox="0 0 24 24" width="13" height="13"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="4.5" y="10" width="15" height="10" rx="2" fill="currentColor"/></svg>`
-    + `${label}</span>`;
-  const lockBadge = badge("in progress");
-
-  const gridHtml = `
-    <ol class="grid">
-      ${WORK_PROJECTS.map((p, i) => `
-        <li class="card" data-category="${p.category}" style="--card-accent:${PALETTE[i % PALETTE.length]}">
-          ${LOCKED
-            ? `<div class="card__link is-locked" role="link" aria-disabled="true" aria-label="${esc(p.title)} — in progress">`
-            : `<a href="${esc(p.href)}" class="card__link">`}
-            <span class="card__shadow" aria-hidden="true"></span>
-            <div class="card__inner">
-              <div class="card__date">${esc(CAT_LABEL[p.category] || p.category)}</div>
-              <h3 class="card__title">${esc(p.title)}</h3>
-              <div class="card__panel">${media(p)}${LOCKED ? lockBadge + `<span class="card__soon">in progress</span>` : (p.locked ? badge("passcode") : "")}</div>
-              <div class="card__foot">${esc(p.desc)}</div>
-            </div>
-          ${LOCKED ? `</div>` : `</a>`}
-        </li>`).join("")}
-    </ol>`;
-
-  mounts.forEach(m => { m.innerHTML = filterHtml + gridHtml; });
+  mounts.forEach(m => {
+    m.setAttribute("data-view", "board");
+    m.innerHTML = boardHtml + archiveHtml;
+  });
 })();
