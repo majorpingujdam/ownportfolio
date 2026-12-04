@@ -854,13 +854,17 @@ body[data-page="work"] .work { padding-top: 9.5rem; }
 .grid {
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 3rem 2rem;
+  grid-template-columns: repeat(2, 1fr);
+  gap: clamp(2.5rem, 4vw, 3.75rem) clamp(1.5rem, 3vw, 2.75rem);
   padding: 0.5rem var(--pad) 2rem;
+  /* two columns at full bleed would be absurd on a wide screen, so the grid
+     sits in the same measure as the hero, under a head that still spans */
+  max-width: var(--maxw);
+  margin: 0 auto;
 }
-@media (max-width: 1240px) { .grid { grid-template-columns: repeat(3, 1fr); } }
-@media (max-width: 820px)  { .grid { grid-template-columns: repeat(2, 1fr); gap: 2.5rem 1.5rem; } }
-@media (max-width: 520px)  { .grid { grid-template-columns: 1fr; } }
+/* cards this large want a landscape plate; a square one makes the page a mile long */
+.grid .card__panel { aspect-ratio: 4 / 3; }
+@media (max-width: 680px) { .grid { grid-template-columns: 1fr; } }
 
 .card { margin: 0; }
 .card[hidden] { display: none; }
@@ -3437,20 +3441,32 @@ body.is-exiting { opacity: 0; transition: opacity .35s var(--ease); }
 .wb__row {
   list-style: none;
   margin: 0;
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(2, auto);
+  /* four columns come to 92vw before gaps, so the table always runs off the
+     edge of the screen and there is always something to drag toward */
+  grid-auto-columns: clamp(240px, 23vw, 360px);
   align-items: center;
-  gap: clamp(1.75rem, 3.5vw, 3.25rem);
-  padding: clamp(2.75rem, 5vw, 4.5rem) var(--pad);
+  gap: clamp(1rem, 1.6vw, 1.5rem) clamp(1.5rem, 3vw, 2.75rem);
+  padding: clamp(2rem, 3.5vw, 3.25rem) var(--pad);
   padding-left: max(var(--pad), calc((100vw - var(--maxw)) / 2 + var(--pad)));
   width: max-content;
   will-change: transform;
 }
 
 .wb__item {
-  flex: 0 0 clamp(252px, 23vw, 332px);
   transform: rotate(var(--rot, 0deg)) translateY(var(--dy, 0px));
   transition: transform .55s var(--ease);
 }
+/* sheets on the board are smaller than archive cards, and wear a wider plate */
+.wb__item .card__panel { aspect-ratio: 3 / 2; }
+.wb__item .card__title {
+  font-size: clamp(1.05rem, 1.25vw, 1.3rem);
+  padding: 0.45rem 0.75rem 0.55rem;
+}
+.wb__item .card__date { padding: 0.45rem 0.75rem; font-size: 0.72rem; }
+.wb__item .card__foot { padding: 0.55rem 0.75rem 0.65rem; font-size: 0.72rem; }
 /* picking a sheet up: it straightens and lifts off the table */
 .wb__item:hover,
 .wb__item:focus-within {
@@ -3459,7 +3475,7 @@ body.is-exiting { opacity: 0; transition: opacity .35s var(--ease); }
 }
 
 /* --- the "more" sheet at the end of the table --- */
-.wb__item--more { align-self: stretch; }
+.wb__item--more { align-self: stretch; grid-row: 1 / span 2; }
 .wb__more {
   height: 100%;
   -webkit-appearance: none; appearance: none;
@@ -3469,7 +3485,7 @@ body.is-exiting { opacity: 0; transition: opacity .35s var(--ease); }
   justify-content: space-between;
   gap: 1rem;
   width: 100%;
-  min-height: 17rem;
+  min-height: 14rem;
   padding: 1.1rem 1.15rem 1.25rem;
   margin: 0;
   text-align: left;
@@ -3539,7 +3555,12 @@ body.is-exiting { opacity: 0; transition: opacity .35s var(--ease); }
 .work__back {
   -webkit-appearance: none; appearance: none;
   display: block;
-  margin: 0 0 0.5rem;
+  /* shares the grid's measure, so it stays on the grid's left edge on a
+     wide screen rather than drifting out to the page margin */
+  width: 100%;
+  max-width: var(--maxw);
+  margin: 0 auto 0.5rem;
+  text-align: left;
   padding: 0.3rem var(--pad) 0;
   background: none; border: none;
   font-family: var(--mono);
@@ -3550,11 +3571,20 @@ body.is-exiting { opacity: 0; transition: opacity .35s var(--ease); }
 }
 .work__back:hover { color: var(--ink); }
 
+/* a phone gets a single row of sheets - two would be unreadably small */
+@media (max-width: 760px) {
+  .wb__row {
+    grid-template-rows: auto;
+    grid-auto-columns: min(76vw, 300px);
+    gap: 1.5rem;
+    padding-top: 2.25rem;
+    padding-bottom: 2.25rem;
+  }
+  .wb__item--more { grid-row: auto; }
+  .wb__item, .wb__item:hover, .wb__item:focus-within { transform: none; }
+}
 @media (max-width: 640px) {
   .wb__count-x { display: none; }
-  .wb__row { gap: 1.5rem; padding-top: 2.25rem; padding-bottom: 2.25rem; }
-  .wb__item { flex-basis: min(76vw, 300px); }
-  .wb__item, .wb__item:hover { transform: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

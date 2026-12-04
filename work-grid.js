@@ -71,7 +71,9 @@ const WORK_PROJECTS = [
 ];
 
 // How many projects sit on the board before "more" opens the full archive.
-const FEATURED_COUNT = 5;
+// The board lays them two deep, so keep this even or a column ends up half
+// empty and the "more" sheet leaves a hole beside it.
+const FEATURED_COUNT = 6;
 
 (function renderWorkGrid() {
   const mounts = document.querySelectorAll("[data-work]");

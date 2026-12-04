@@ -31,9 +31,10 @@
      anything past either end is held as a transform on the row, which is
      what gives the pull its resistance and the release its bounce. */
 
-  var pos = 0;          // virtual position, may fall outside [0, max]
-  var vel = 0;          // px per frame, positive = table travelling left
-  var raf = null;
+  var pos  = 0;         // virtual position, may fall outside [0, max]
+  var vel  = 0;         // px per frame, positive = table travelling left
+  var goal = null;      // where an arrow press is steering, if one is
+  var raf  = null;
 
   function maxScroll() { return Math.max(0, rail.scrollWidth - rail.clientWidth); }
 
@@ -54,28 +55,54 @@
     if (next) next.disabled = pos >= max - 2;
   }
 
+  // All three constants are per 60fps frame, and every use is normalised by
+  // the real elapsed time, so the table feels the same on a 60Hz laptop and a
+  // 120Hz display instead of easing twice as fast on one of them.
   var FRICTION = 0.94;  // how quickly a fling runs out
   var SPRING   = 0.16;  // how hard the ends pull the table back
+  var STEER    = 0.18;  // how hard an arrow press pulls toward its column
   var PULL     = 0.35;  // how far the table gives when hauled past an end
+  var FRAME    = 1000 / 60;
+
+  var lastT = 0;
 
   function stop() {
     if (raf) cancelAnimationFrame(raf);
     raf = null;
     vel = 0;
+    goal = null;
+    lastT = 0;
   }
 
-  function glide() {
+  function start() {
+    if (!raf) { lastT = 0; raf = requestAnimationFrame(glide); }
+  }
+
+  function glide(now) {
     var max = maxScroll();
+    // frames' worth of time since the last pass, capped so a stalled tab
+    // (a background window throttles to a frame a second) cannot teleport
+    var k = lastT ? Math.min(4, (now - lastT) / FRAME) : 1;
+    lastT = now;
+
+    // an arrow press steers; it overrides whatever the hand was doing
+    if (goal !== null) {
+      pos += (goal - pos) * (1 - Math.pow(1 - STEER, k));
+      if (Math.abs(goal - pos) < 0.5) { pos = goal; apply(); stop(); return; }
+      apply();
+      raf = requestAnimationFrame(glide);
+      return;
+    }
 
     if (pos < 0 || pos > max) {
       // out past an end: the spring takes over and the fling is spent
       var edge = pos < 0 ? 0 : max;
-      pos += (edge - pos) * SPRING;
-      vel *= 0.5;
+      pos += (edge - pos) * (1 - Math.pow(1 - SPRING, k));
+      vel *= Math.pow(0.5, k);
       if (Math.abs(edge - pos) < 0.4) { pos = edge; apply(); stop(); return; }
     } else {
-      pos += vel;
-      vel *= FRICTION;
+      pos += vel * k;
+      vel *= Math.pow(FRICTION, k);
       if (pos < 0 || pos > max) vel *= 0.3;   // most of the speed goes into the bounce
       else if (Math.abs(vel) < 0.3) { apply(); stop(); return; }
     }
@@ -137,9 +164,7 @@
 
     if (!smooth) { pos = Math.min(maxScroll(), Math.max(0, pos)); apply(); return; }
     vel = Math.max(-60, Math.min(60, vel));
-    if (Math.abs(vel) > 0.3 || pos < 0 || pos > maxScroll()) {
-      raf = requestAnimationFrame(glide);
-    }
+    if (Math.abs(vel) > 0.3 || pos < 0 || pos > maxScroll()) start();
   }
   window.addEventListener("pointerup", release);
   window.addEventListener("pointercancel", release);
@@ -152,25 +177,27 @@
 
   /* ------------------------------------------------------- the other ways */
 
-  // one "step" is the distance between two sheets on the table
+  // One "step" is the pitch of a column. The sheets are stacked two deep, so
+  // walk forward until one actually sits further along the table.
   function step() {
     var items = rail.querySelectorAll(".wb__item");
-    if (items.length > 1) return items[1].offsetLeft - items[0].offsetLeft;
-    return items.length ? items[0].offsetWidth : 320;
+    if (!items.length) return 320;
+    var x0 = items[0].offsetLeft;
+    for (var i = 1; i < items.length; i++) {
+      if (items[i].offsetLeft > x0 + 1) return items[i].offsetLeft - x0;
+    }
+    return items[0].offsetWidth;
   }
 
-  // Arrow clicks aim at a running target rather than nudging from wherever the
-  // animation happens to be, so two quick clicks really do move two sheets.
-  var target = null, settle = null;
+  // Arrow presses ride the same easing as the drag, and aim from wherever the
+  // last press was headed, so two quick clicks really do move two columns.
   function nudge(dir) {
-    stop();
-    var from = target === null ? rail.scrollLeft : target;
-    target = Math.min(maxScroll(), Math.max(0, from + dir * step()));
-    pos = target;
-    rail.scrollTo({ left: target, behavior: smooth ? "smooth" : "auto" });
-    report();
-    clearTimeout(settle);
-    settle = setTimeout(function () { target = null; }, 700);
+    var from = goal === null ? pos : goal;
+    var to = Math.min(maxScroll(), Math.max(0, from + dir * step()));
+    if (!smooth) { stop(); pos = to; apply(); return; }
+    vel = 0;
+    goal = to;
+    start();
   }
 
   if (prev) prev.addEventListener("click", function () { nudge(-1); used(); });
