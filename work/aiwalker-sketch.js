@@ -10,7 +10,7 @@
 
   var STEPS = [
     {
-      k: "frame", n: "Seat and align the frame",
+      k: "frame", lab: "frame", n: "Seat and align the frame",
       tag: "before a single strap",
       b: "The manual opens on the device standing upright, on nobody. The first " +
          "real decision — where the patient sits, and how the frame meets them " +
@@ -19,7 +19,7 @@
          "frame behind them, nothing fastened yet."
     },
     {
-      k: "belt", n: "Pelvis belt",
+      k: "belt", lab: "pelvis brace", n: "Pelvis belt",
       tag: "the anchor for everything above",
       b: "Tightened by feel. Too loose and the whole frame hangs off the hips; too " +
          "tight and it is the first thing the patient complains about.",
@@ -27,7 +27,7 @@
          "does not unlock until the caregiver confirms it."
     },
     {
-      k: "thigh", n: "Thigh cuffs",
+      k: "thigh", lab: "thigh cuffs", n: "Thigh cuffs",
       tag: "order matters, and nothing says so",
       b: "Two straps on each leg, no stated sequence. Fasten the lower one first and " +
          "the cuff pulls out of position — and nothing tells you it has.",
@@ -35,7 +35,7 @@
          "both are confirmed."
     },
     {
-      k: "knee", n: "Knee axis",
+      k: "knee", lab: "knee axis", n: "Knee axis",
       tag: "the step that cannot be rushed",
       b: "The hinge has to sit on the patient’s knee centre. A centimetre out and " +
          "every step fights the joint instead of assisting it. In clinic a therapist " +
@@ -45,14 +45,14 @@
          "the setup card."
     },
     {
-      k: "shin", n: "Shin and foot",
+      k: "shin", lab: "calf + foot", n: "Shin and foot",
       tag: "easy, and over-explained",
       b: "The simplest straps to get right — and the ones the manual spends most " +
          "of its diagrams on.",
       a: "Deliberately fast. The time saved here is spent on the knee."
     },
     {
-      k: "power", n: "Power on and confirm",
+      k: "power", lab: "control unit", n: "Power on and confirm",
       tag: "which interface opens",
       b: "The device wakes into the same full clinical interface the therapist used. " +
          "Every parameter is reachable by anyone.",
@@ -67,76 +67,106 @@
     });
   };
 
-  /* ---------------------------------------------------------- the drawing */
+  /* ---------------------------------------------------------- the drawing
+     Drawn from the component photo: a curved pelvis brace, two lateral rails
+     carrying the knee actuators, and white cuff shells that strap to the limb.
+     Still a schematic \u2014 proportions are read off the photo, not measured. */
   var SVG = [
-    '<svg class="awsk__svg" id="awsk-svg" viewBox="0 0 340 396"',
-    '     role="img" aria-label="Schematic sketch of a lower-limb exoskeleton,',
-    '     with the part for the current setup step picked out">',
+    '<svg class="awsk__svg" id="awsk-svg" viewBox="0 0 360 404"',
+    '     role="img" aria-label="Sketch of the exoskeleton: pelvis brace, lateral',
+    '     rails, knee actuators and cuff shells, with the current step picked out">',
     '  <defs>',
-    '    <filter id="awsk-rough" x="-12%" y="-12%" width="124%" height="124%">',
-    '      <feTurbulence type="fractalNoise" baseFrequency="0.024" numOctaves="3"',
-    '                    seed="7" result="n"/>',
-    '      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.8"',
+    '    <filter id="awsk-rough" x="-10%" y="-10%" width="120%" height="120%">',
+    '      <feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="3"',
+    '                    seed="11" result="n"/>',
+    '      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.4"',
     '                         xChannelSelector="R" yChannelSelector="G"/>',
     '    </filter>',
     '  </defs>',
 
+    /* the person underneath, so the knee-axis step reads */
+    '  <g class="awsk__ghost">',
+    '    <circle cx="180" cy="22" r="13"/>',
+    '    <path d="M180 35 L180 90"/>',
+    '    <path d="M160 52 L200 52"/>',
+    '    <path d="M180 90 L150 204 M180 90 L210 204"/>',
+    '    <path d="M150 204 L148 342 M210 204 L212 342"/>',
+    '  </g>',
+
     '  <g filter="url(#awsk-rough)">',
 
-    /* the person, faint — so the knee-axis step reads */
-    '    <g class="awsk__body">',
-    '      <circle cx="170" cy="26" r="15"/>',
-    '      <path d="M170 41 L170 96"/>',
-    '      <path d="M150 58 L190 58"/>',
-    '      <path d="M170 96 L142 222 M170 96 L198 222"/>',
-    '      <path d="M142 222 L140 352 M198 222 L200 352"/>',
-    '    </g>',
-
-    /* frame */
+    /* lateral rails \u2014 the structure runs down the outside of each leg */
     '    <g class="awsk__p" data-p="frame">',
-    '      <rect x="112" y="52" width="116" height="44" rx="14"/>',
-    '      <rect x="127" y="100" width="26" height="112" rx="11"/>',
-    '      <rect x="187" y="100" width="26" height="112" rx="11"/>',
-    '      <rect x="127" y="240" width="26" height="108" rx="11"/>',
-    '      <rect x="187" y="240" width="26" height="108" rx="11"/>',
+    '      <rect class="awsk__rail" x="113" y="90" width="13" height="104" rx="6.5"/>',
+    '      <rect class="awsk__rail" x="234" y="90" width="13" height="104" rx="6.5"/>',
+    '      <rect class="awsk__rail" x="113" y="230" width="13" height="100" rx="6.5"/>',
+    '      <rect class="awsk__rail" x="234" y="230" width="13" height="100" rx="6.5"/>',
+    '      <path class="awsk__rail" d="M119 330 L119 352 Q119 360 130 360 L140 360"/>',
+    '      <path class="awsk__rail" d="M241 330 L241 352 Q241 360 230 360 L220 360"/>',
     '    </g>',
 
-    /* highlightable parts */
+    /* pelvis brace: a curved band with a padded centre and two drop lugs */
     '    <g class="awsk__p" data-p="belt">',
-    '      <rect x="104" y="64" width="132" height="18" rx="9"/>',
-    '      <path d="M162 73 L178 73"/>',
+    '      <path class="awsk__rail" d="M106 94 L106 76 C106 54 140 42 180 42',
+    '            C220 42 254 54 254 76 L254 94 L240 94 L240 78 C240 62 214 56 180 56',
+    '            C146 56 120 62 120 78 L120 94 Z"/>',
+    '      <path class="awsk__pad" d="M152 46 L208 46 C212 46 214 49 214 52 L214 60',
+    '            C214 63 212 65 208 65 L152 65 C148 65 146 63 146 60 L146 52',
+    '            C146 49 148 46 152 46 Z"/>',
+    '      <path class="awsk__hair" d="M168 52 L192 52 M168 58 L192 58"/>',
     '    </g>',
 
+    /* thigh cuff shells, with their strap bands */
     '    <g class="awsk__p" data-p="thigh">',
-    '      <rect x="119" y="116" width="42" height="14" rx="7"/>',
-    '      <rect x="119" y="176" width="42" height="14" rx="7"/>',
-    '      <rect x="179" y="116" width="42" height="14" rx="7"/>',
-    '      <rect x="179" y="176" width="42" height="14" rx="7"/>',
+    '      <path class="awsk__cuff" d="M128 112 L166 112 C171 112 174 116 174 121',
+    '            L174 168 C174 173 171 177 166 177 L128 177',
+    '            C132 156 132 133 128 112 Z"/>',
+    '      <path class="awsk__hair" d="M138 118 C142 138 142 152 138 172"/>',
+    '      <path class="awsk__cuff" d="M232 112 L194 112 C189 112 186 116 186 121',
+    '            L186 168 C186 173 189 177 194 177 L232 177',
+    '            C228 156 228 133 232 112 Z"/>',
+    '      <path class="awsk__hair" d="M222 118 C218 138 218 152 222 172"/>',
+    '      <rect class="awsk__strap" x="120" y="132" width="58" height="12" rx="6"/>',
+    '      <rect class="awsk__strap" x="182" y="132" width="58" height="12" rx="6"/>',
     '    </g>',
 
+    /* knee actuators \u2014 the discs that must sit on the joint centre */
     '    <g class="awsk__p" data-p="knee">',
-    '      <circle cx="140" cy="226" r="16"/>',
-    '      <circle cx="200" cy="226" r="16"/>',
-    '      <path d="M140 218 L140 234 M132 226 L148 226"/>',
-    '      <path d="M200 218 L200 234 M192 226 L208 226"/>',
+    '      <circle class="awsk__disc" cx="119" cy="212" r="21"/>',
+    '      <circle class="awsk__disc" cx="241" cy="212" r="21"/>',
+    '      <circle class="awsk__hair" cx="119" cy="212" r="12"/>',
+    '      <circle class="awsk__hair" cx="241" cy="212" r="12"/>',
+    '      <path class="awsk__hair" d="M119 198 L119 226 M105 212 L133 212"/>',
+    '      <path class="awsk__hair" d="M241 198 L241 226 M227 212 L255 212"/>',
     '    </g>',
 
+    /* calf cuffs and the foot cradles */
     '    <g class="awsk__p" data-p="shin">',
-    '      <rect x="119" y="262" width="42" height="14" rx="7"/>',
-    '      <rect x="119" y="312" width="42" height="14" rx="7"/>',
-    '      <rect x="179" y="262" width="42" height="14" rx="7"/>',
-    '      <rect x="179" y="312" width="42" height="14" rx="7"/>',
-    '      <rect x="116" y="356" width="48" height="22" rx="7"/>',
-    '      <rect x="176" y="356" width="48" height="22" rx="7"/>',
+    '      <path class="awsk__cuff" d="M128 244 L166 244 C171 244 174 248 174 253',
+    '            L174 298 C174 303 171 307 166 307 L128 307',
+    '            C132 287 132 264 128 244 Z"/>',
+    '      <path class="awsk__hair" d="M138 250 C142 268 142 283 138 302"/>',
+    '      <path class="awsk__cuff" d="M232 244 L194 244 C189 244 186 248 186 253',
+    '            L186 298 C186 303 189 307 194 307 L232 307',
+    '            C228 287 228 264 232 244 Z"/>',
+    '      <path class="awsk__hair" d="M222 250 C218 268 218 283 222 302"/>',
+    '      <rect class="awsk__strap" x="120" y="262" width="58" height="12" rx="6"/>',
+    '      <rect class="awsk__strap" x="182" y="262" width="58" height="12" rx="6"/>',
+    '      <path class="awsk__cuff" d="M136 346 L168 346 C172 346 174 349 174 353',
+    '            L174 366 C174 370 172 373 168 373 L136 373 C139 364 139 355 136 346 Z"/>',
+    '      <path class="awsk__cuff" d="M224 346 L192 346 C188 346 186 349 186 353',
+    '            L186 366 C186 370 188 373 192 373 L224 373 C221 364 221 355 224 346 Z"/>',
     '    </g>',
 
+    /* control module on the brace */
     '    <g class="awsk__p" data-p="power">',
-    '      <rect x="232" y="58" width="30" height="32" rx="7"/>',
-    '      <circle cx="247" cy="74" r="6"/>',
+    '      <rect class="awsk__rail" x="258" y="62" width="28" height="30" rx="7"/>',
+    '      <circle class="awsk__hair" cx="272" cy="77" r="7"/>',
+    '      <path class="awsk__hair" d="M272 70 L272 77"/>',
     '    </g>',
     '  </g>',
 
-    /* annotation, drawn outside the filter so the type stays crisp */
+    /* annotation sits outside the filter so the type stays crisp */
     '  <g class="awsk__ann" id="awsk-ann" opacity="0">',
     '    <path class="awsk__lead" id="awsk-lead" d=""/>',
     '    <circle class="awsk__pin" id="awsk-pin" r="3.5"/>',
@@ -145,14 +175,14 @@
     '</svg>'
   ].join("\n");
 
-  /* where each step's annotation points, and which side the label sits */
+  /* where each step's leader points, and which side the label sits */
   var ANN = {
-    frame: { x: 228, y: 104, lx: 262, ly: 104, anchor: "start" },
-    belt:  { x: 104, y: 73,  lx: 96,  ly: 70,  anchor: "end" },
-    thigh: { x: 221, y: 150, lx: 252, ly: 150, anchor: "start" },
-    knee:  { x: 124, y: 226, lx: 112, ly: 222, anchor: "end" },
-    shin:  { x: 221, y: 300, lx: 252, ly: 300, anchor: "start" },
-    power: { x: 262, y: 74,  lx: 272, ly: 52,  anchor: "start" }
+    frame: { x: 247, y: 150, lx: 282, ly: 150, anchor: "start" },
+    belt:  { x: 106, y: 84,  lx: 92,  ly: 78,  anchor: "end" },
+    thigh: { x: 128, y: 120, lx: 98,  ly: 102, anchor: "end" },
+    knee:  { x: 98,  y: 212, lx: 84,  ly: 206, anchor: "end" },
+    shin:  { x: 232, y: 300, lx: 262, ly: 326, anchor: "start" },
+    power: { x: 286, y: 70,  lx: 352, ly: 34,  anchor: "end" }
   };
 
   mount.innerHTML =
@@ -200,7 +230,7 @@
     lbl.setAttribute("x", a.anchor === "start" ? a.lx + 6 : a.lx - 6);
     lbl.setAttribute("y", a.ly + 4);
     lbl.setAttribute("text-anchor", a.anchor);
-    lbl.textContent = s.n;
+    lbl.textContent = s.lab;
     ann.setAttribute("opacity", "1");
 
     tag.textContent = s.tag;

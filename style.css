@@ -3253,38 +3253,46 @@ body.is-exiting { opacity: 0; transition: opacity .35s var(--ease); }
 @media (max-width: 800px) { .awsk__body { grid-template-columns: 1fr; } }
 
 .awsk__stage { display: flex; flex-direction: column; gap: 0.75rem; }
-.awsk__svg { width: 100%; height: auto; max-height: 420px; display: block; }
+.awsk__svg { width: 100%; height: auto; max-height: 440px; display: block; }
 .awsk__cap {
   font-family: var(--mono); font-size: 0.62rem; line-height: 1.7;
   color: var(--ink-3); margin: 0; max-width: 34ch;
 }
 
 /* the drawing itself */
-.awsk__body ellipse, .awsk__p rect, .awsk__p circle, .awsk__p path {
-  fill: none; stroke: var(--ink-3); stroke-width: 1.6;
-  stroke-linecap: round; stroke-linejoin: round;
-  transition: stroke 0.3s var(--ease), stroke-width 0.3s var(--ease);
-}
-.awsk__p { cursor: pointer; }
-.awsk__p.is-on rect, .awsk__p.is-on circle, .awsk__p.is-on path {
-  stroke: var(--red); stroke-width: 2.6;
-}
-.awsk__p:not(.is-on):hover rect,
-.awsk__p:not(.is-on):hover circle,
-.awsk__p:not(.is-on):hover path { stroke: var(--ink-2); }
-.awsk[data-mode="a"] .awsk__p.is-on rect,
-.awsk[data-mode="a"] .awsk__p.is-on circle,
-.awsk[data-mode="a"] .awsk__p.is-on path { stroke: var(--green); }
-
-.awsk__body circle, .awsk__body path { }
-.awsk__body .awsk__body { }
-.awsk__svg .awsk__body,
-.awsk__svg g.awsk__body { }
-.awsk__svg .awsk__body circle,
-.awsk__svg .awsk__body path {
+.awsk__ghost circle, .awsk__ghost path {
   fill: none; stroke: #dcdcd8; stroke-width: 1.2;
   stroke-dasharray: 3 4; stroke-linecap: round;
 }
+.awsk__p { cursor: pointer; }
+.awsk__p > * {
+  transition: stroke 0.3s var(--ease), stroke-width 0.3s var(--ease),
+              fill 0.3s var(--ease);
+  stroke-linecap: round; stroke-linejoin: round;
+}
+/* frame, brace, control module: the maroon structure */
+.awsk__rail  { fill: #fdf7f7; stroke: #94434f; stroke-width: 1.8; }
+/* white cuff shells */
+.awsk__cuff  { fill: #ffffff; stroke: #bfbfba; stroke-width: 1.5; }
+/* strap bands */
+.awsk__strap { fill: #f4e6e8; stroke: #94434f; stroke-width: 1.4; }
+/* padding and machined detail */
+.awsk__pad   { fill: #ffffff; stroke: #bfbfba; stroke-width: 1.4; }
+.awsk__disc  { fill: #f2f2ef; stroke: #9a9a95; stroke-width: 1.8; }
+.awsk__hair  { fill: none; stroke: #b6b6b1; stroke-width: 1.1; }
+
+.awsk__p:not(.is-on):hover > * { stroke: var(--ink-2); }
+
+.awsk__p.is-on > *      { stroke: var(--red); stroke-width: 2.4; }
+.awsk__p.is-on .awsk__hair { stroke: var(--red); stroke-width: 1.4; }
+.awsk__p.is-on .awsk__rail,
+.awsk__p.is-on .awsk__strap { fill: #fdeee9; }
+.awsk__p.is-on .awsk__disc  { fill: #fbe6df; }
+
+.awsk[data-mode="a"] .awsk__p.is-on > *      { stroke: var(--green); }
+.awsk[data-mode="a"] .awsk__p.is-on .awsk__rail,
+.awsk[data-mode="a"] .awsk__p.is-on .awsk__strap { fill: #eef7f0; }
+.awsk[data-mode="a"] .awsk__p.is-on .awsk__disc  { fill: #e6f2ea; }
 
 /* annotation */
 .awsk__ann { transition: opacity 0.3s var(--ease); }
