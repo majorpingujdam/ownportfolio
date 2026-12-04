@@ -3349,3 +3349,48 @@ body.is-exiting { opacity: 0; transition: opacity .35s var(--ease); }
   .awsk__p rect, .awsk__p circle, .awsk__p path,
   .awsk__lead, .awsk__ann { transition: none; }
 }
+
+
+/* ---------- Work grid: the fold ----------
+   The grid shows its first few projects and keeps the rest behind a control,
+   so the home page does not open with seventeen cards at once. */
+.grid[data-folded] .card--extra { display: none; }
+
+.work__fold { padding: 0 var(--pad) 1rem; }
+.work__fold[hidden] { display: none; }
+.work__fold-btn {
+  -webkit-appearance: none; appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  width: 100%;
+  padding: 1.15rem 1.25rem;
+  margin: 0;
+  background: none;
+  border: 1.5px solid var(--ink);
+  border-radius: 2px;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background .3s var(--ease), color .3s var(--ease);
+}
+.work__fold-btn:hover { background: var(--ink); color: var(--bg); }
+.work__fold-l {
+  font-family: var(--mono);
+  font-size: 0.86rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.work__fold-n {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  line-height: 1;
+  min-width: 1.6rem;
+  padding: 0.3rem 0.45rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  text-align: center;
+}
+@media (max-width: 520px) {
+  .work__fold-l { font-size: 0.78rem; letter-spacing: 0.05em; }
+}

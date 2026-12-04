@@ -12,6 +12,9 @@ const WORK_FILTERS = [
   { val: "gaming",     label: "Gaming" },
 ];
 
+// How many projects the grid shows before "see more" unfolds the rest.
+const VISIBLE_COUNT = 8;
+
 // w / h are the media's intrinsic pixel size — they reserve space so lazy
 // images don't shift the masonry layout while loading.
 const WORK_PROJECTS = [
@@ -132,10 +135,12 @@ const WORK_PROJECTS = [
     + `${label}</span>`;
   const lockBadge = badge("in progress");
 
+  const hidden = Math.max(0, WORK_PROJECTS.length - VISIBLE_COUNT);
+
   const gridHtml = `
-    <ol class="grid">
+    <ol class="grid" id="work-grid" data-folded>
       ${WORK_PROJECTS.map((p, i) => `
-        <li class="card" data-category="${p.category}" style="--card-accent:${PALETTE[i % PALETTE.length]}">
+        <li class="card${i >= VISIBLE_COUNT ? " card--extra" : ""}" data-category="${p.category}" style="--card-accent:${PALETTE[i % PALETTE.length]}">
           ${LOCKED
             ? `<div class="card__link is-locked" role="link" aria-disabled="true" aria-label="${esc(p.title)} — in progress">`
             : `<a href="${esc(p.href)}" class="card__link">`}
@@ -150,5 +155,16 @@ const WORK_PROJECTS = [
         </li>`).join("")}
     </ol>`;
 
-  mounts.forEach(m => { m.innerHTML = filterHtml + gridHtml; });
+  // The fold only applies to the unfiltered grid: picking a category always
+  // shows every project in it, however far down the list they sit.
+  const foldHtml = hidden ? `
+    <div class="work__fold">
+      <button type="button" class="work__fold-btn" data-fold aria-expanded="false"
+              aria-controls="work-grid">
+        <span class="work__fold-l" data-fold-label>see more</span>
+        <span class="work__fold-n" data-fold-count>${hidden}</span>
+      </button>
+    </div>` : "";
+
+  mounts.forEach(m => { m.innerHTML = filterHtml + gridHtml + foldHtml; });
 })();
