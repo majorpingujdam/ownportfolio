@@ -1,8 +1,9 @@
 // Owen Chen — the work board
-// The home page lays its selected projects on a drafting table you drag
-// through sideways. "more" swaps the board for the full archive grid.
+// The home page lays its selected projects on a drafting table. Click, hold
+// and drag it sideways: the table carries your speed when you let go, eases
+// to a stop, and springs back if you pull it past either end.
 //
-// Dragging is never the only way to move: the arrow buttons, the keyboard and
+// Dragging is never the only way across — the arrow buttons, the keyboard and
 // a native touch swipe all do the same job (WCAG 2.5.7).
 
 (function workBoard() {
@@ -13,8 +14,9 @@
 
   var board = mount.querySelector("[data-wb-board]");
   var rail  = mount.querySelector("[data-wb-rail]");
+  var row   = mount.querySelector(".wb__row");
   var all   = mount.querySelector("[data-work-all]");
-  if (!board || !rail || !all) return;
+  if (!board || !rail || !row || !all) return;
 
   var prev = mount.querySelector("[data-wb-prev]");
   var next = mount.querySelector("[data-wb-next]");
@@ -22,68 +24,83 @@
   var hint = mount.querySelector("[data-wb-hint]");
   var head = mount.querySelector(".wb__head");
 
-  /* ----------------------------------------------------------- scrolling */
-
-  // one "step" is the distance between two sheets on the table
-  function step() {
-    var items = rail.querySelectorAll(".wb__item");
-    if (items.length > 1) return items[1].offsetLeft - items[0].offsetLeft;
-    return items.length ? items[0].offsetWidth : 320;
-  }
-
-  function maxScroll() {
-    return Math.max(0, rail.scrollWidth - rail.clientWidth);
-  }
-
-  function sync() {
-    var max = maxScroll();
-    var at  = max > 0 ? rail.scrollLeft / max : 1;
-    if (prog) prog.style.transform = "scaleX(" + Math.min(1, Math.max(0, at)) + ")";
-    if (prev) prev.disabled = rail.scrollLeft <= 2;
-    if (next) next.disabled = rail.scrollLeft >= max - 2;
-  }
-
   var smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // Arrow clicks aim at a running target rather than nudging from wherever the
-  // smooth scroll happens to be, so two quick clicks really do move two sheets.
-  var target = null, settle = null;
-  function nudge(dir) {
-    var from = target === null ? rail.scrollLeft : target;
-    target = Math.min(maxScroll(), Math.max(0, from + dir * step()));
-    rail.scrollTo({ left: target, behavior: smooth ? "smooth" : "auto" });
-    clearTimeout(settle);
-    settle = setTimeout(function () { target = null; }, 700);
+  /* ---------------------------------------------------------- the surface
+     `pos` is where the table sits, and it is allowed to leave the rails:
+     anything past either end is held as a transform on the row, which is
+     what gives the pull its resistance and the release its bounce. */
+
+  var pos = 0;          // virtual position, may fall outside [0, max]
+  var vel = 0;          // px per frame, positive = table travelling left
+  var raf = null;
+
+  function maxScroll() { return Math.max(0, rail.scrollWidth - rail.clientWidth); }
+
+  function apply() {
+    var max = maxScroll();
+    var on  = Math.min(max, Math.max(0, pos));
+    var off = pos - on;
+    rail.scrollLeft = on;
+    row.style.transform = off ? "translateX(" + (-off) + "px)" : "";
+    report();
   }
 
-  if (prev) prev.addEventListener("click", function () { nudge(-1); used(); });
-  if (next) next.addEventListener("click", function () { nudge(1);  used(); });
-
-  rail.addEventListener("scroll", sync, { passive: true });
-  window.addEventListener("resize", sync);
-
-  // the hint retires once the table has actually been moved
-  var hasMoved = false;
-  function used() {
-    if (hasMoved) return;
-    hasMoved = true;
-    if (hint) hint.classList.add("is-done");
+  function report() {
+    var max = maxScroll();
+    var at  = max > 0 ? Math.min(max, Math.max(0, pos)) / max : 1;
+    if (prog) prog.style.transform = "scaleX(" + at + ")";
+    if (prev) prev.disabled = pos <= 2;
+    if (next) next.disabled = pos >= max - 2;
   }
 
-  /* -------------------------------------------------------------- drag */
-  // Pointer drag for mouse and pen. Touch keeps the native swipe, which has
-  // momentum and rubber-banding that no script should try to imitate.
+  var FRICTION = 0.94;  // how quickly a fling runs out
+  var SPRING   = 0.16;  // how hard the ends pull the table back
+  var PULL     = 0.35;  // how far the table gives when hauled past an end
 
-  var down = false, startX = 0, startLeft = 0, travelled = 0, swallow = false;
+  function stop() {
+    if (raf) cancelAnimationFrame(raf);
+    raf = null;
+    vel = 0;
+  }
+
+  function glide() {
+    var max = maxScroll();
+
+    if (pos < 0 || pos > max) {
+      // out past an end: the spring takes over and the fling is spent
+      var edge = pos < 0 ? 0 : max;
+      pos += (edge - pos) * SPRING;
+      vel *= 0.5;
+      if (Math.abs(edge - pos) < 0.4) { pos = edge; apply(); stop(); return; }
+    } else {
+      pos += vel;
+      vel *= FRICTION;
+      if (pos < 0 || pos > max) vel *= 0.3;   // most of the speed goes into the bounce
+      else if (Math.abs(vel) < 0.3) { apply(); stop(); return; }
+    }
+
+    apply();
+    raf = requestAnimationFrame(glide);
+  }
+
+  /* ------------------------------------------------------------- the drag
+     Pointer drag for mouse and pen. Touch keeps the native swipe, which has
+     momentum and rubber-banding of its own that no script should imitate. */
+
+  var down = false, startX = 0, startPos = 0, travelled = 0, swallow = false;
+  var lastX = 0, lastT = 0;
 
   rail.addEventListener("pointerdown", function (e) {
     if (e.pointerType === "touch" || e.button !== 0) return;
+    stop();
     down = true;
     travelled = 0;
-    startX = e.clientX;
-    startLeft = rail.scrollLeft;
+    startX = lastX = e.clientX;
+    lastT = e.timeStamp;
+    pos = rail.scrollLeft;
+    startPos = pos;
     rail.classList.add("is-dragging");
-    target = null;               // the hand takes over from the arrows
     e.preventDefault();          // stop text and image drag starting instead
   });
 
@@ -91,18 +108,37 @@
     if (!down) return;
     var dx = e.clientX - startX;
     travelled = Math.max(travelled, Math.abs(dx));
-    rail.scrollLeft = startLeft - dx;
     if (travelled > 4) used();
+
+    var max = maxScroll();
+    var raw = startPos - dx;
+    // past an end the table still moves, just reluctantly
+    if (raw < 0)        pos = smooth ? raw * PULL : 0;
+    else if (raw > max) pos = smooth ? max + (raw - max) * PULL : max;
+    else                pos = raw;
+    apply();
+
+    var dt = e.timeStamp - lastT;
+    if (dt > 0) vel = (lastX - e.clientX) / dt * 16;   // px per 60fps frame
+    lastX = e.clientX;
+    lastT = e.timeStamp;
   });
 
   function release() {
     if (!down) return;
     down = false;
     rail.classList.remove("is-dragging");
+
     // a drag that moved is not a click: swallow the one the browser sends next
     if (travelled > 6) {
       swallow = true;
       setTimeout(function () { swallow = false; }, 0);
+    }
+
+    if (!smooth) { pos = Math.min(maxScroll(), Math.max(0, pos)); apply(); return; }
+    vel = Math.max(-60, Math.min(60, vel));
+    if (Math.abs(vel) > 0.3 || pos < 0 || pos > maxScroll()) {
+      raf = requestAnimationFrame(glide);
     }
   }
   window.addEventListener("pointerup", release);
@@ -113,6 +149,53 @@
     e.preventDefault();
     e.stopPropagation();
   }, true);
+
+  /* ------------------------------------------------------- the other ways */
+
+  // one "step" is the distance between two sheets on the table
+  function step() {
+    var items = rail.querySelectorAll(".wb__item");
+    if (items.length > 1) return items[1].offsetLeft - items[0].offsetLeft;
+    return items.length ? items[0].offsetWidth : 320;
+  }
+
+  // Arrow clicks aim at a running target rather than nudging from wherever the
+  // animation happens to be, so two quick clicks really do move two sheets.
+  var target = null, settle = null;
+  function nudge(dir) {
+    stop();
+    var from = target === null ? rail.scrollLeft : target;
+    target = Math.min(maxScroll(), Math.max(0, from + dir * step()));
+    pos = target;
+    rail.scrollTo({ left: target, behavior: smooth ? "smooth" : "auto" });
+    report();
+    clearTimeout(settle);
+    settle = setTimeout(function () { target = null; }, 700);
+  }
+
+  if (prev) prev.addEventListener("click", function () { nudge(-1); used(); });
+  if (next) next.addEventListener("click", function () { nudge(1);  used(); });
+
+  // touch swipes, the keyboard and the wheel all move the rail themselves
+  rail.addEventListener("scroll", function () {
+    if (down || raf) return;
+    pos = rail.scrollLeft;
+    report();
+  }, { passive: true });
+
+  window.addEventListener("resize", function () {
+    stop();
+    pos = Math.min(maxScroll(), Math.max(0, rail.scrollLeft));
+    apply();
+  });
+
+  // the hint retires once the table has actually been moved
+  var hasMoved = false;
+  function used() {
+    if (hasMoved) return;
+    hasMoved = true;
+    if (hint) hint.classList.add("is-done");
+  }
 
   /* ------------------------------------------------- board <-> archive */
 
@@ -128,7 +211,8 @@
       var y = mount.getBoundingClientRect().top + window.scrollY - nav - 8;
       window.scrollTo({ top: y, behavior: smooth ? "smooth" : "auto" });
     } else {
-      sync();
+      pos = rail.scrollLeft;
+      report();
     }
   }
 
@@ -145,5 +229,5 @@
   window.addEventListener("hashchange", function () { setView(viewFromHash()); });
 
   setView(viewFromHash());
-  sync();
+  report();
 })();

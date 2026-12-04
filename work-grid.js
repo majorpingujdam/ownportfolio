@@ -15,10 +15,6 @@ const WORK_FILTERS = [
 // w / h are the media's intrinsic pixel size — they reserve space so lazy
 // images don't shift the masonry layout while loading.
 const WORK_PROJECTS = [
-  { href: "work/project-17.html", category: "product", title: "Procter & Gamble",
-    desc: "Behavioral design for a household air-care product. Protected — NDA.",
-    locked: true, img: "Photos/PG/pg-logo.png", alt: "Procter & Gamble",
-    label: "Protected project", w: 600, h: 600 },
   { href: "work/project-2.html",  category: "internship", title: "AiWalker",
     desc: "Full-cycle healthcare service — hospital to home rehab.",
     video: "Photos/Ai-robotics/ai-new.mp4", label: "AiWalker exoskeleton rendering", w: 800, h: 550 },
@@ -38,6 +34,10 @@ const WORK_PROJECTS = [
     desc: "Interactive light installation — fluorescent acrylic that reveals itself as you approach.",
     video: "Photos/Glossy%20Island/glossy.mp4", poster: "Photos/Glossy%20Island/front.jpg",
     label: "Glossy Island installation reacting to a viewer", w: 763, h: 772 },
+  { href: "work/project-17.html", category: "product", title: "Procter & Gamble",
+    desc: "Behavioral design for a household air-care product. Protected — NDA.",
+    locked: true, img: "Photos/PG/pg-logo.png", alt: "Procter & Gamble",
+    label: "Protected project", w: 600, h: 600 },
   { href: "work/project-6.html",  category: "product", title: "Scan-Verse",
     desc: "3D scanning platform turning objects into interactive AR memories.",
     img: "work-6.jpg", alt: "Scan-Verse", w: 1440, h: 1080 },
