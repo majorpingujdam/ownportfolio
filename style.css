@@ -3364,7 +3364,7 @@ body.is-exiting { opacity: 0; transition: opacity .35s var(--ease); }
 .work__head[hidden] { display: none; }
 
 /* the board already carries its own generous padding */
-.work[data-view="board"] { padding-bottom: clamp(2rem, 5vw, 3.5rem); }
+.work[data-view="board"] { padding-bottom: clamp(1.25rem, 2.5vw, 2rem); }
 
 /* --- the head, in board mode --- */
 /* the table surface starts right at the rule, no white strip between */
@@ -3444,12 +3444,13 @@ body.is-exiting { opacity: 0; transition: opacity .35s var(--ease); }
   display: grid;
   grid-auto-flow: column;
   grid-template-rows: repeat(2, auto);
-  /* four columns come to 92vw before gaps, so the table always runs off the
-     edge of the screen and there is always something to drag toward */
-  grid-auto-columns: clamp(240px, 23vw, 360px);
+  /* Sized a little under the old four-up grid card: ~92% of it at 1440,
+     ~90% on a wide screen. Five columns at this width always run well off
+     the edge, so there is always a real distance to drag. */
+  grid-auto-columns: clamp(250px, 19.5vw, 376px);
   align-items: center;
   gap: clamp(1rem, 1.6vw, 1.5rem) clamp(1.5rem, 3vw, 2.75rem);
-  padding: clamp(2rem, 3.5vw, 3.25rem) var(--pad);
+  padding: clamp(1.5rem, 2.6vw, 2.4rem) var(--pad);
   padding-left: max(var(--pad), calc((100vw - var(--maxw)) / 2 + var(--pad)));
   width: max-content;
   will-change: transform;
@@ -3459,14 +3460,14 @@ body.is-exiting { opacity: 0; transition: opacity .35s var(--ease); }
   transform: rotate(var(--rot, 0deg)) translateY(var(--dy, 0px));
   transition: transform .55s var(--ease);
 }
-/* sheets on the board are smaller than archive cards, and wear a wider plate */
-.wb__item .card__panel { aspect-ratio: 3 / 2; }
+/* a shade shorter than the archive's plate, so two rows still fit a screen */
+.wb__item .card__panel { aspect-ratio: 4 / 3; }
 .wb__item .card__title {
-  font-size: clamp(1.05rem, 1.25vw, 1.3rem);
-  padding: 0.45rem 0.75rem 0.55rem;
+  font-size: clamp(1.15rem, 1.35vw, 1.45rem);
+  padding: 0.5rem 0.8rem 0.6rem;
 }
-.wb__item .card__date { padding: 0.45rem 0.75rem; font-size: 0.72rem; }
-.wb__item .card__foot { padding: 0.55rem 0.75rem 0.65rem; font-size: 0.72rem; }
+.wb__item .card__date { padding: 0.5rem 0.8rem; font-size: 0.74rem; }
+.wb__item .card__foot { padding: 0.6rem 0.8rem 0.7rem; font-size: 0.74rem; }
 /* picking a sheet up: it straightens and lifts off the table */
 .wb__item:hover,
 .wb__item:focus-within {
@@ -3536,7 +3537,7 @@ body.is-exiting { opacity: 0; transition: opacity .35s var(--ease); }
 }
 .wb__hint {
   margin: 0;
-  padding: 0.7rem var(--pad) 0.9rem;
+  padding: 0.55rem var(--pad) 0.7rem;
   font-family: var(--mono);
   font-size: 0.7rem;
   letter-spacing: 0.04em;
