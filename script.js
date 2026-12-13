@@ -517,9 +517,9 @@ if (document.body.dataset.page === "project") {
 // ── Hero: the sky ──
 // Clouds are not an image. A noise field decides where the weather is, and
 // each point of a hex grid is printed as a dot whose size is the cloud's
-// density and whose colour is how much light reaches it. Dots swell under
-// the pointer, a paper plane chases it and leaves a dotted wake, and the
-// three phones lean toward it.
+// density and whose colour is how much light reaches it. A paper plane
+// chases the pointer and leaves a dotted wake, and the three phones lean
+// toward it.
 (function heroSky() {
   const hero = document.querySelector(".hero");
   const sky = hero && hero.querySelector(".hero__skyc");
@@ -595,36 +595,26 @@ if (document.body.dataset.page === "project") {
   };
 
   // pointer, in hero space; (-1..1) for the phones
-  let px = -999, py = -999, sx = -999, sy = -999, lastMove = -1e9;
+  let px = -999, py = -999, lastMove = -1e9;
   let nx = 0, ny = 0, cx = 0, cy = 0;
   hero.addEventListener("pointermove", e => {
     const r = hero.getBoundingClientRect();
     px = e.clientX - r.left; py = e.clientY - r.top;
-    if (sx < -900) { sx = px; sy = py; }
     nx = (px / r.width) * 2 - 1; ny = (py / r.height) * 2 - 1;
     lastMove = performance.now();
   }, { passive: true });
   hero.addEventListener("pointerleave", () => { nx = 0; ny = 0; lastMove = -1e9; });
 
-  const drawSky = (t, glow) => {
+  const drawSky = t => {
     sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     sctx.clearRect(0, 0, W, H);
-    const RAD = 150, RAD2 = RAD * RAD, TAU = Math.PI * 2;
+    const TAU = Math.PI * 2;
     for (let s = 0; s < 5; s++) {
       sctx.fillStyle = SHADES[s];
       sctx.beginPath();
       for (let i = 0; i < N; i++) {
-        // bare sky has no shade of its own: under the pointer it prints white
-        if (R[i] === 0 ? s !== 4 : S[i] !== s) continue;
+        if (S[i] !== s) continue;
         let r = R[i];
-        if (glow > 0.01) {
-          const dx = X[i] - sx, dy = Y[i] - sy, d2 = dx * dx + dy * dy;
-          if (d2 < RAD2) {
-            const f = (1 - d2 / RAD2); const ff = f * f * glow;
-            // cloud dots swell; bare sky prints a faint screen of its own
-            r = r > 0 ? Math.min(STEP * 0.62, r * (1 + 0.55 * ff)) : STEP * 0.3 * ff;
-          }
-        }
         if (r < 0.35) continue;
         if (!still) r *= 1 + 0.07 * Math.sin(t * 0.0011 + P[i]);
         sctx.moveTo(X[i] + r, Y[i]);
@@ -676,17 +666,15 @@ if (document.body.dataset.page === "project") {
 
   build();
   plane.x = W * 0.78; plane.y = H * 0.2;
-  if (still) { drawSky(0, 0); return; }
+  if (still) { drawSky(0); return; }
 
-  let onScreen = true, visible = true, raf = 0, glow = 0, odd = false;
+  let onScreen = true, visible = true, raf = 0, odd = false;
   const frame = t => {
     raf = 0;
     if (!visible) return;
     const live = t - lastMove < 2600;
-    glow += ((live ? 1 : 0) - glow) * 0.08;
-    if (live) { sx += (px - sx) * 0.18; sy += (py - sy) * 0.18; }
     // the sky only needs half the frames; the plane wants all of them
-    if ((odd = !odd)) drawSky(t, glow);
+    if ((odd = !odd)) drawSky(t);
     drawPlane(t, live);
     if (stage && !narrow.matches) {
       cx += (nx - cx) * 0.07; cy += (ny - cy) * 0.07;
