@@ -4226,3 +4226,10 @@ body[data-page="home"] .nav:not(.is-scrolled) .nav__clock-city { color: rgba(255
 .ui__scrub b { display: block; height: 100%; border-radius: inherit; background: #3D97FF; transform-origin: left; animation: app-fill var(--tick, 2600ms) linear infinite; }
 .ui__right a { color: #3D97FF; }
 .ui__listwrap { height: 5rem; margin-top: 0.45rem; }
+
+/* the headline is longer now: on phones, size it so it sets in three lines
+   and "0 to 1" never breaks apart */
+@media (max-width: 560px) {
+  .hero__title { font-size: clamp(1.7rem, 7.6vw, 2.1rem); }
+  .hero__title br { display: none; }
+}
