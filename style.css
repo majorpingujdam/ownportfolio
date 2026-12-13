@@ -4044,3 +4044,185 @@ body[data-page="home"] .nav:not(.is-scrolled) .nav__clock-city { color: rgba(255
 .ui__list img { grid-row: 1 / 3; width: 1.7rem; height: 1.7rem; border-radius: 5px; object-fit: cover; background: var(--surface-2); }
 .ui__list b { font-size: 0.6rem; font-weight: 500; letter-spacing: -0.012em; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; align-self: end; }
 .ui__list i { font-style: normal; font-size: 0.5rem; color: var(--ink-3); align-self: start; }
+
+
+/* ---------- Hardware: the phones as objects, not flat cards ----------
+   Each side phone is turned on its vertical axis, so its inner wall shows.
+   The wall is a stack of offset shadows — they follow the corner radius,
+   which a pseudo-element strip would not. */
+.phone {
+  background:
+    linear-gradient(150deg, #F2F6FA 0%, #AFC0D2 14%, #6F8399 42%, #4E6178 62%, #A9BACB 86%, #E6EDF4 100%);
+  --wall: 0 0 0 0 transparent;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.55),
+    inset 0 0 0 2.5px rgba(40, 60, 85, 0.55),
+    var(--wall),
+    0 50px 80px -34px rgba(6, 28, 60, 0.8),
+    0 14px 30px -12px rgba(6, 28, 60, 0.5);
+  transform:
+    translate3d(calc(var(--mx, 0) * var(--k)), calc(var(--my, 0) * var(--k)), 0)
+    perspective(1500px)
+    rotateY(calc(var(--ry, 0deg) + var(--mx, 0) * var(--rk, 0.5deg) * 3))
+    rotate(var(--rot));
+}
+.phone--l {
+  --rot: -2.5deg; --ry: -24deg;
+  --wall: 2px 0 0 0 #D5E0EB, 4px 0 0 0 #A3B6CA, 6px 0 0 0 #7C91A8, 8px 0 0 0 #62778F, 10px 0 0 0 #7388A0, 12px 0 0 0 #B4C4D5, 13px 0 0 0 #2C3D52;
+}
+.phone--r {
+  --rot: 2.5deg; --ry: 24deg;
+  --wall: -2px 0 0 0 #D5E0EB, -4px 0 0 0 #A3B6CA, -6px 0 0 0 #7C91A8, -8px 0 0 0 #62778F, -10px 0 0 0 #7388A0, -12px 0 0 0 #B4C4D5, -13px 0 0 0 #2C3D52;
+}
+/* buttons, on the wall that faces us */
+.phone::before,
+.phone::after {
+  content: "";
+  position: absolute;
+  width: 4px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #DDE6EF, #7F93AA 50%, #C9D5E1);
+  box-shadow: 0 0 0 0.5px rgba(30, 45, 65, 0.6);
+}
+.phone--lead::before { left: -4px; top: 19%; height: 5%; box-shadow: 0 0 0 0.5px rgba(30,45,65,.6), 0 3.2em 0 0 #9FB1C5, 0 6.4em 0 0 #9FB1C5; }
+.phone--lead::after  { right: -4px; top: 27%; height: 11%; }
+.phone--l::before { right: -15px; top: 25%; height: 10%; width: 3px; }
+.phone--l::after  { display: none; }
+.phone--r::before { left: -15px; top: 20%; height: 4.5%; width: 3px; }
+.phone--r::after  { left: -15px; top: 28%; height: 7.5%; width: 3px; box-shadow: 0 0 0 0.5px rgba(30,45,65,.6), 0 3.4em 0 0 #9FB1C5; }
+
+/* glass: a black bezel, and one soft reflection across it */
+.phone__screen { box-shadow: 0 0 0 3px #05070A, 0 0 0 4px rgba(255, 255, 255, 0.12); }
+.phone__screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  background: linear-gradient(118deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.03) 22%, transparent 38%);
+}
+.phone--light .phone__screen::after { background: linear-gradient(118deg, rgba(120, 160, 200, 0.1), transparent 34%); }
+/* the lens in the island */
+.phone__island::after {
+  content: "";
+  position: absolute;
+  right: 12%;
+  top: 50%;
+  width: 0.5em;
+  height: 0.5em;
+  font-size: 13px;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #33415C, #0B1020 60%);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+@media (max-width: 860px) {
+  .phone--l, .phone--r { --ry: 0deg; --wall: 0 0 0 0 transparent; }
+  .phone--l::before, .phone--r::before, .phone--r::after { display: none; }
+}
+
+/* ---------- Screens as instruments ---------- */
+.ui__live {
+  display: block;
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: #30D158;
+  box-shadow: 0 0 0 3px rgba(48, 209, 88, 0.2);
+}
+@media (prefers-reduced-motion: no-preference) { .ui__live { animation: ui-live 2s ease-in-out infinite; } }
+@keyframes ui-live { 50% { box-shadow: 0 0 0 6px rgba(48, 209, 88, 0); } }
+
+/* left · a mode dial */
+.dial { position: relative; width: 74%; margin: 0.1rem auto 0; aspect-ratio: 1; }
+.dial svg { width: 100%; height: 100%; overflow: visible; fill: none; }
+.dial__ticks { stroke: rgba(255, 255, 255, 0.22); stroke-width: 3; stroke-dasharray: 0.6 5.16; }
+.dial__track { stroke: rgba(255, 255, 255, 0.08); stroke-width: 7; stroke-linecap: round; }
+.dial__seg {
+  stroke: rgba(47, 140, 255, 0.28);
+  stroke-width: 7;
+  stroke-linecap: round;
+  transition: stroke 0.45s var(--ease), filter 0.45s var(--ease);
+}
+.dial__seg.is-on { stroke: #3D97FF; filter: drop-shadow(0 0 5px rgba(61, 151, 255, 0.75)); }
+.dial__read {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.4s var(--ease), transform 0.4s var(--ease);
+}
+.dial__read.is-on { opacity: 1; transform: none; }
+.dial__read b { font-size: 1.02rem; font-weight: 500; letter-spacing: -0.03em; color: #fff; }
+.dial__read span { margin-top: 0.15rem; font-family: var(--mono); font-size: 0.5rem; letter-spacing: 0.1em; color: #6FB0FF; }
+.ui__modes {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  margin: -0.35rem 0.7rem 0;
+  padding: 2px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.07);
+}
+.ui__modes li {
+  padding: 0.3rem 0;
+  border-radius: 6px;
+  font-size: 0.54rem;
+  font-weight: 500;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.55);
+  transition: background 0.35s var(--ease), color 0.35s var(--ease);
+}
+.ui__modes li.is-on { background: #3D97FF; color: #fff; }
+.ui__tele { margin: 0.6rem 0.7rem 0; }
+.ui__tele div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.42rem 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.ui__tele dt { font-family: var(--mono); font-size: 0.48rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); }
+.ui__tele dd { font-size: 0.58rem; letter-spacing: -0.01em; color: #fff; white-space: nowrap; }
+
+/* centre · the profile */
+.phone--light .ui__nav { padding: 0.5rem 1.05rem 0; }
+.phone--light .ui__back { width: 2rem; height: 2rem; background: #EEF1F4; }
+.phone--light .ui__back svg { width: 0.5rem; stroke: #0B0D0F; }
+.app__body--mark { padding-top: 0; }
+.app__body--mark .hero__logoanim { width: 66%; margin-top: -0.9rem; }
+.ui__stats {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.4rem;
+  width: 100%;
+  margin-top: 0.85rem;
+  padding: 0 1.05rem;
+}
+.ui__stats li { padding: 0.5rem 0.2rem; border-radius: 10px; background: #F1F4F7; text-align: center; }
+.ui__stats b { display: block; font-size: 1.05rem; font-weight: 600; letter-spacing: -0.03em; color: #0B0D0F; font-variant-numeric: tabular-nums; }
+.ui__stats span { display: block; font-size: 0.5rem; color: #77818B; }
+
+/* right · the work, with a transport bar */
+.ui__cover { aspect-ratio: 1 / 0.8; }
+.ui__scrub {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0.5rem 0.7rem 0;
+  font-family: var(--mono);
+  font-size: 0.48rem;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.6);
+}
+.ui__scrub i { height: 3px; border-radius: 99px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
+.ui__scrub b { display: block; height: 100%; border-radius: inherit; background: #3D97FF; transform-origin: left; animation: app-fill var(--tick, 2600ms) linear infinite; }
+.ui__right a { color: #3D97FF; }
+.ui__listwrap { height: 5rem; margin-top: 0.45rem; }

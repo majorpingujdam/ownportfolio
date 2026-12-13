@@ -440,7 +440,8 @@ if (document.body.dataset.page === "project") {
   }
 
   // 2 · the intro — one fact lit at a time
-  const facts = [...stage.querySelectorAll("[data-hero-facts] li")];
+  const facts = [...stage.querySelectorAll("[data-f]")];
+  const NF = facts.reduce((m, e) => Math.max(m, +e.dataset.f + 1), 0);
   let xi = 0;
 
   // 3 · the work — read from WORK_PROJECTS so the phone can never drift out
@@ -448,6 +449,7 @@ if (document.body.dataset.page === "project") {
   // so they sit this one out.
   const deck = stage.querySelector("[data-hero-work]");
   let cards = [], wi = 0, list = null, rows = [];
+  const count = stage.querySelector("[data-hero-count]");
   if (deck && typeof WORK_PROJECTS !== "undefined") {
     const CAT = {
       internship: "internship", product: "product", ai: "ai / ml",
@@ -497,15 +499,15 @@ if (document.body.dataset.page === "project") {
   if (still) return;
   setInterval(() => {
     nextFrame();
-    if (facts.length) {
-      facts[xi].classList.remove("is-on");
-      xi = (xi + 1) % facts.length;
-      facts[xi].classList.add("is-on");
+    if (NF) {
+      xi = (xi + 1) % NF;
+      facts.forEach(e => e.classList.toggle("is-on", +e.dataset.f === xi));
     }
     if (cards.length > 1) {
       cards[wi].classList.remove("is-on");
       wi = (wi + 1) % cards.length;
       cards[wi].classList.add("is-on");
+      if (count) count.textContent = String(wi + 1).padStart(2, "0");
       if (rows.length) {
         rows.forEach((r, i) => r.classList.toggle("is-on", i === wi));
         list.style.transform = `translateY(${-rows[wi].offsetTop}px)`;

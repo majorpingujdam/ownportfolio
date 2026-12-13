@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=42" />
+  <link rel="stylesheet" href="style.css?v=43" />
 </head>
 <body data-page="home">
 
@@ -56,18 +56,25 @@
               <svg viewBox="0 0 22 10" width="17" height="9"><rect x="0.5" y="0.5" width="17" height="9" rx="2.6" fill="none" stroke="currentColor" stroke-opacity=".5"/><rect x="2" y="2" width="12" height="6" rx="1.4"/><path d="M19.4 3.4v3.2a2 2 0 0 0 0-3.2Z" opacity=".5"/></svg>
             </span>
               </div>
-              <div class="ui__nav">
-                <span class="ui__back" aria-hidden="true"><svg viewBox="0 0 10 16"><path d="M8 2 2 8l6 6"/></svg></span>
-                <span class="ui__title">About</span>
-                <span class="ui__right"></span>
+              <div class="ui__nav"><span class="ui__back" aria-hidden="true"><svg viewBox="0 0 10 16"><path d="M8 2 2 8l6 6"/></svg></span><span class="ui__title">Process</span><span class="ui__right"><i class="ui__live"></i></span></div>
+              <div class="dial" aria-hidden="true">
+                <svg viewBox="0 0 120 120">
+                  <circle class="dial__ticks" cx="60" cy="60" r="55"/>
+                  <path class="dial__track" d="M25.82 90.78 A46 46 0 0 1 94.18 90.78"/>
+                    <path class="dial__seg is-on" data-f="0" d="M25.82 90.78 A46 46 0 0 1 25.82 29.22"/>
+                    <path class="dial__seg" data-f="1" d="M29.22 25.82 A46 46 0 0 1 90.78 25.82"/>
+                    <path class="dial__seg" data-f="2" d="M94.18 29.22 A46 46 0 0 1 94.18 90.78"/>
+                </svg>
+                  <p class="dial__read is-on" data-f="0"><b>Research</b><span>01 / 03</span></p>
+                  <p class="dial__read" data-f="1"><b>Design</b><span>02 / 03</span></p>
+                  <p class="dial__read" data-f="2"><b>Build</b><span>03 / 03</span></p>
               </div>
-              <div class="ui__body" data-hero-facts>
-                <p class="ui__h">I research it,<br />design it,<br />build it.</p>
-                <div class="ui__sec"><b>Northwestern</b><span>MS · EDI</span></div>
-                <ul class="ui__chips"><li class="is-on">Research</li><li>Design</li><li>Build</li></ul>
-                <div class="ui__sec"><b>Parsons</b><span>BFA</span></div>
-                <ul class="ui__chips"><li>Health</li><li>HMI</li><li>AI</li></ul>
-              </div>
+              <ul class="ui__modes" aria-label="How I work"><li data-f="0" class="is-on">Research</li><li data-f="1">Design</li><li data-f="2">Build</li></ul>
+              <dl class="ui__tele">
+                <div><dt>Now</dt><dd>Northwestern · MS EDI</dd></div>
+                <div><dt>Before</dt><dd>Parsons · BFA</dd></div>
+                <div><dt>Focus</dt><dd>Healthcare · HMI</dd></div>
+              </dl>
             </div>
           </div>
         </div>
@@ -75,7 +82,7 @@
         <div class="phone phone--lead phone--light">
           <div class="phone__screen">
             <span class="phone__island" aria-hidden="true"></span>
-            <div class="app">
+            <div class="app ui">
               <div class="app__status">
                 <span class="app__time">9:41</span>
                 <span class="app__sig" aria-hidden="true">
@@ -84,11 +91,7 @@
               <svg viewBox="0 0 22 10" width="17" height="9"><rect x="0.5" y="0.5" width="17" height="9" rx="2.6" fill="none" stroke="currentColor" stroke-opacity=".5"/><rect x="2" y="2" width="12" height="6" rx="1.4"/><path d="M19.4 3.4v3.2a2 2 0 0 0 0-3.2Z" opacity=".5"/></svg>
             </span>
               </div>
-              <div class="app__bars" aria-hidden="true"><i class="app__bar is-done"><b></b></i><i class="app__bar is-live"><b></b></i><i class="app__bar"><b></b></i></div>
-              <div class="app__top">
-                <span class="app__brand"><em aria-hidden="true"></em>owen chen</span>
-                <span class="app__n">02</span>
-              </div>
+              <div class="ui__nav"><span class="ui__back" aria-hidden="true"><svg viewBox="0 0 10 16"><path d="M8 2 2 8l6 6"/></svg></span><span class="ui__title"></span><span class="ui__right"></span></div>
               <div class="app__body app__body--mark">
                 <div class="hero__logoanim" role="img" aria-label="Owen Chen's face mark">
                   <img class="hero__frame is-shown" src="Photos/logo/frame-1.webp" alt="" width="720" height="720" decoding="async" />
@@ -100,6 +103,11 @@
                 </div>
                 <p class="app__chip"><i aria-hidden="true"></i>Owen Chen<span aria-hidden="true">&#8250;</span></p>
                 <p class="app__sub">designer who builds</p>
+                <ul class="ui__stats">
+                  <li><b>17</b><span>projects</span></li>
+                  <li><b>103</b><span>patients surveyed</span></li>
+                  <li><b>3</b><span>languages</span></li>
+                </ul>
               </div>
             </div>
           </div>
@@ -117,12 +125,9 @@
               <svg viewBox="0 0 22 10" width="17" height="9"><rect x="0.5" y="0.5" width="17" height="9" rx="2.6" fill="none" stroke="currentColor" stroke-opacity=".5"/><rect x="2" y="2" width="12" height="6" rx="1.4"/><path d="M19.4 3.4v3.2a2 2 0 0 0 0-3.2Z" opacity=".5"/></svg>
             </span>
               </div>
-              <div class="ui__nav">
-                <span class="ui__back" aria-hidden="true"><svg viewBox="0 0 10 16"><path d="M8 2 2 8l6 6"/></svg></span>
-                <span class="ui__title">Work</span>
-                <span class="ui__right"><a href="#work">17</a></span>
-              </div>
+              <div class="ui__nav"><span class="ui__back" aria-hidden="true"><svg viewBox="0 0 10 16"><path d="M8 2 2 8l6 6"/></svg></span><span class="ui__title">Work</span><span class="ui__right"><a href="#work">All</a></span></div>
               <div class="ui__cover" data-hero-work aria-hidden="true"></div>
+              <div class="ui__scrub" aria-hidden="true"><span data-hero-count>01</span><i><b></b></i><span>17</span></div>
               <div class="ui__listwrap" aria-hidden="true"><ul class="ui__list" data-hero-list></ul></div>
             </div>
           </div>
@@ -404,7 +409,7 @@
     <a href="#top" class="foot__top">top ↑</a>
   </footer>
 
-  <script src="work-grid.js?v=42"></script>
-  <script src="script.js?v=42"></script>
+  <script src="work-grid.js?v=43"></script>
+  <script src="script.js?v=43"></script>
 </body>
 </html>
