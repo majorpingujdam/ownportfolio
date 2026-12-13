@@ -1,6 +1,6 @@
 // Owen Chen — portfolio
 
-// ── Cursor: inverting dot ──────────────────────────────────────
+// ── Cursor: white dot ───────────────────────────────────────
 const blob = document.createElement("div");
 blob.className = "cursor-blob";
 document.body.appendChild(blob);

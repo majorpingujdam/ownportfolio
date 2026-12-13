@@ -2158,7 +2158,7 @@ body[data-page="contact"] main {
 }
 .foot__top:hover { color: var(--ink); }
 
-/* ---------- Custom cursor: inverting dot ---------- */
+/* ---------- Custom cursor: a white dot ---------- */
 @media (hover: hover) {
   * { cursor: none !important; }
 
@@ -2167,8 +2167,10 @@ body[data-page="contact"] main {
     top: 0; left: 0;
     width: 14px; height: 14px;
     border-radius: 50%;
-    background: var(--surface);
-    mix-blend-mode: difference;
+    /* always white. The hairline ring is what keeps it findable when it
+       crosses something that is white too */
+    background: #fff;
+    box-shadow: 0 0 0 1px rgba(8, 12, 16, 0.28), 0 2px 8px rgba(8, 12, 16, 0.25);
     pointer-events: none;
     z-index: 99998;
     transform: translate(-50%, -50%);
