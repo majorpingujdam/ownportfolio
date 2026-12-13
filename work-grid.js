@@ -109,7 +109,10 @@ const WORK_PROJECTS = [
   // category value → human label, shown on each card's top row
   const CAT_LABEL = Object.fromEntries(WORK_FILTERS.map(f => [f.val, f.label]));
   // offset "paper" block colors, cycled per card
-  const PALETTE = ["#a7b53f", "#4b63e0", "#b79cf0", "#ff9d7e", "#2fb6a0", "#6cc24a", "#f2b134", "#5d6cf0"];
+  // Cold accents: the one piece of colour on a near-black page, so they are
+  // kept desaturated and blue-leaning rather than poster-bright.
+  const PALETTE = ["#6E8CA8", "#4F6FA6", "#8A82B5", "#A8795F", "#3F8F89",
+                   "#5C8A6B", "#9A8A55", "#5A6E9E"];
 
   // clickable category labels (friendly words → WORK_PROJECTS categories)
   const CATS = [

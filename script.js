@@ -405,24 +405,287 @@ if (document.body.dataset.page === "project") {
 }
 
 
-// ── Hero logo: scrub the hand-drawn frames by cursor travel distance ──
-// advance one frame only after the mouse has moved a good distance, so it
-// takes a long drag across the screen to cycle through the drawing.
-const logoAnim = document.querySelector(".hero__logoanim");
-if (logoAnim) {
-  const frames = [...logoAnim.querySelectorAll(".hero__frame")];
-  const STEP_DIST = 400; // px of cursor travel per frame change
-  let idx = 0, travel = 0, lastX = null, lastY = null;
-  window.addEventListener("mousemove", e => {
-    if (lastX !== null) travel += Math.hypot(e.clientX - lastX, e.clientY - lastY);
-    lastX = e.clientX; lastY = e.clientY;
-    if (travel < STEP_DIST) return;
-    travel = 0;
-    frames[idx].classList.remove("is-shown");
-    idx = (idx + 1) % frames.length;
-    frames[idx].classList.add("is-shown");
+// ── Hero: the three phones run as one story app ──
+// One clock advances every frame and refills the lit progress segment, so
+// the screens read as a single running app rather than three stray loops.
+(function heroApp() {
+  const stage = document.querySelector(".hero__stage");
+  if (!stage) return;
+
+  const TICK = 2600;
+  document.documentElement.style.setProperty("--tick", TICK + "ms");
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // 1 · the mark. The cursor still scrubs it, so it answers the mouse as
+  // well as the clock; both share one index.
+  const logoAnim = stage.querySelector(".hero__logoanim");
+  const frames = logoAnim ? [...logoAnim.querySelectorAll(".hero__frame")] : [];
+  let fi = 0;
+  const nextFrame = () => {
+    if (frames.length < 2) return;
+    frames[fi].classList.remove("is-shown");
+    fi = (fi + 1) % frames.length;
+    frames[fi].classList.add("is-shown");
+  };
+  if (frames.length > 1) {
+    const STEP_DIST = 400;              // px of cursor travel per frame
+    let travel = 0, lastX = null, lastY = null;
+    window.addEventListener("mousemove", e => {
+      if (lastX !== null) travel += Math.hypot(e.clientX - lastX, e.clientY - lastY);
+      lastX = e.clientX; lastY = e.clientY;
+      if (travel < STEP_DIST) return;
+      travel = 0;
+      nextFrame();
+    }, { passive: true });
+  }
+
+  // 2 · the intro — one fact lit at a time
+  const facts = [...stage.querySelectorAll("[data-hero-facts] li")];
+  let xi = 0;
+
+  // 3 · the work — read from WORK_PROJECTS so the phone can never drift out
+  // of step with the grid below. Video-only entries have no still to show,
+  // so they sit this one out.
+  const deck = stage.querySelector("[data-hero-work]");
+  let cards = [], wi = 0;
+  if (deck && typeof WORK_PROJECTS !== "undefined") {
+    const CAT = {
+      internship: "internship", product: "product", ai: "ai / ml",
+      generative: "gen art", gaming: "gaming",
+    };
+    deck.innerHTML = WORK_PROJECTS
+      .filter(p => p.img || p.poster).slice(0, 8)
+      .map((p, i) => `
+        <figure class="wcard${i ? "" : " is-on"}">
+          <img src="${p.img || p.poster}" alt="" width="${p.w}" height="${p.h}"
+               loading="lazy" decoding="async">
+          <figcaption><b>${p.title}</b><i>${CAT[p.category] || p.category}</i></figcaption>
+        </figure>`).join("");
+    cards = [...deck.children];
+  }
+
+  // On narrow screens the stage is a snapping carousel. Open it on the
+  // intro, so the first thing in view is the one that introduces him.
+  const narrow = window.matchMedia("(max-width: 860px)");
+  const centreLead = () => {
+    const lead = stage.querySelector(".phone--lead");
+    if (!narrow.matches || !lead) return;
+    stage.scrollLeft = lead.offsetLeft - (stage.clientWidth - lead.offsetWidth) / 2;
+  };
+  const openCarousel = () => {
+    centreLead();
+    // only now arm the snap, so it cannot yank the carousel back to the
+    // first phone while fonts and images are still settling the layout
+    requestAnimationFrame(() => stage.classList.toggle("is-snap", narrow.matches));
+  };
+  openCarousel();
+  window.addEventListener("load", openCarousel, { once: true });
+  narrow.addEventListener("change", openCarousel);
+
+  if (still) return;
+  setInterval(() => {
+    nextFrame();
+    if (facts.length) {
+      facts[xi].classList.remove("is-on");
+      xi = (xi + 1) % facts.length;
+      facts[xi].classList.add("is-on");
+    }
+    if (cards.length > 1) {
+      cards[wi].classList.remove("is-on");
+      wi = (wi + 1) % cards.length;
+      cards[wi].classList.add("is-on");
+    }
+  }, TICK);
+})();
+
+// ── Hero: the sky ──
+// Clouds are not an image. A noise field decides where the weather is, and
+// each point of a hex grid is printed as a dot whose size is the cloud's
+// density and whose colour is how much light reaches it. Dots swell under
+// the pointer, a paper plane chases it and leaves a dotted wake, and the
+// three phones lean toward it.
+(function heroSky() {
+  const hero = document.querySelector(".hero");
+  const sky = hero && hero.querySelector(".hero__skyc");
+  const fx = hero && hero.querySelector(".hero__fx");
+  const stage = hero && hero.querySelector(".hero__stage");
+  if (!sky || !fx) return;
+
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const narrow = window.matchMedia("(max-width: 860px)");
+  const sctx = sky.getContext("2d");
+  const fctx = fx.getContext("2d");
+
+  // value noise, hashed so there is no table to build
+  const hash = (x, y) => {
+    let n = Math.imul(x, 374761393) + Math.imul(y, 668265263);
+    n = Math.imul(n ^ (n >>> 13), 1274126177);
+    return ((n ^ (n >>> 16)) >>> 0) / 4294967295;
+  };
+  const noise = (x, y) => {
+    const xi = Math.floor(x), yi = Math.floor(y);
+    let u = x - xi, v = y - yi;
+    u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v);
+    const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1);
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+  };
+  const fbm = (x, y) =>
+    noise(x, y) * 0.5 + noise(x * 2.03, y * 2.03) * 0.25 +
+    noise(x * 4.01, y * 4.01) * 0.125 + noise(x * 8.07, y * 8.07) * 0.0625 + 0.03;
+
+  const STEP = 7;                       // hex pitch, css px
+  const ROW = STEP * 0.866;
+  const SHADES = ["#7FA9D2", "#A6C5E3", "#CADDF0", "#E9F1F9", "#FFFFFF"];
+  let W = 0, H = 0, dpr = 1, N = 0;
+  let X, Y, R, S, P;                    // per dot: position, radius, shade, phase
+
+  // how much cloud there is at a point: big slow masses, broken up by a
+  // finer billow, and weighted so the weather banks low and to the sides
+  // while the sky behind the headline stays open
+  const cloud = (x, y) => {
+    const u = x / W, v = y / H;
+    const side = Math.abs(u - 0.5) * 2;
+    const bias = -0.31 + 0.45 * Math.pow(v, 1.2) + 0.13 * side * side;
+    // the billow term is folded (1 - |2n - 1|) so edges come out as rounded
+    // cumulus lobes instead of smoke
+    const puff = 1 - Math.abs(fbm(x * 0.0125 + 40.0, y * 0.0165 + 9.0) * 2 - 1);
+    return fbm(x * 0.0027 + 7.3, y * 0.0052 + 2.1) * 0.7 + puff * 0.2 + 0.05 + bias - 0.5;
+  };
+
+  const build = () => {
+    const r = hero.getBoundingClientRect();
+    W = Math.max(1, Math.round(r.width)); H = Math.max(1, Math.round(r.height));
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    for (const cv of [sky, fx]) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    const cols = Math.ceil(W / STEP) + 2, rows = Math.ceil(H / ROW) + 2;
+    N = cols * rows;
+    X = new Float32Array(N); Y = new Float32Array(N); R = new Float32Array(N);
+    S = new Uint8Array(N); P = new Float32Array(N);
+    let i = 0;
+    for (let j = 0; j < rows; j++) {
+      for (let k = 0; k < cols; k++, i++) {
+        const x = k * STEP + (j & 1 ? STEP / 2 : 0) - STEP, y = j * ROW - ROW;
+        const a = cloud(x, y);
+        const c = Math.min(1, Math.max(0, (a - 0.01) / 0.06));
+        // light falls from the upper left: a point with open sky that way
+        // is lit, a point with more cloud that way sits in shade
+        const lit = Math.min(1, Math.max(0, 0.6 + (a - cloud(x - 14, y - 34)) * 6));
+        X[i] = x; Y[i] = y;
+        R[i] = c > 0.02 ? STEP * 0.5 * (0.35 + 0.65 * c) * (0.72 + 0.28 * lit) : 0;
+        S[i] = Math.min(4, Math.floor(lit * 5));
+        P[i] = x * 0.021 + y * 0.034;
+      }
+    }
+  };
+
+  // pointer, in hero space; (-1..1) for the phones
+  let px = -999, py = -999, sx = -999, sy = -999, lastMove = -1e9;
+  let nx = 0, ny = 0, cx = 0, cy = 0;
+  hero.addEventListener("pointermove", e => {
+    const r = hero.getBoundingClientRect();
+    px = e.clientX - r.left; py = e.clientY - r.top;
+    if (sx < -900) { sx = px; sy = py; }
+    nx = (px / r.width) * 2 - 1; ny = (py / r.height) * 2 - 1;
+    lastMove = performance.now();
   }, { passive: true });
-}
+  hero.addEventListener("pointerleave", () => { nx = 0; ny = 0; lastMove = -1e9; });
+
+  const drawSky = (t, glow) => {
+    sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    sctx.clearRect(0, 0, W, H);
+    const RAD = 150, RAD2 = RAD * RAD, TAU = Math.PI * 2;
+    for (let s = 0; s < 5; s++) {
+      sctx.fillStyle = SHADES[s];
+      sctx.beginPath();
+      for (let i = 0; i < N; i++) {
+        // bare sky has no shade of its own: under the pointer it prints white
+        if (R[i] === 0 ? s !== 4 : S[i] !== s) continue;
+        let r = R[i];
+        if (glow > 0.01) {
+          const dx = X[i] - sx, dy = Y[i] - sy, d2 = dx * dx + dy * dy;
+          if (d2 < RAD2) {
+            const f = (1 - d2 / RAD2); const ff = f * f * glow;
+            // cloud dots swell; bare sky prints a faint screen of its own
+            r = r > 0 ? Math.min(STEP * 0.62, r * (1 + 0.55 * ff)) : STEP * 0.3 * ff;
+          }
+        }
+        if (r < 0.35) continue;
+        if (!still) r *= 1 + 0.07 * Math.sin(t * 0.0011 + P[i]);
+        sctx.moveTo(X[i] + r, Y[i]);
+        sctx.arc(X[i], Y[i], r, 0, TAU);
+      }
+      sctx.fill();
+    }
+  };
+
+  // the plane
+  const plane = { x: 0, y: 0, th: -0.4, trail: [], acc: 0 };
+  const drawPlane = (t, chasing) => {
+    let tx, ty;
+    if (chasing) { tx = px; ty = py; }
+    else {
+      tx = W * (0.5 + 0.4 * Math.sin(t * 0.00023));
+      ty = H * (0.26 + 0.17 * Math.sin(t * 0.00041 + 1.3));
+    }
+    const dx = tx - plane.x, dy = ty - plane.y, dist = Math.hypot(dx, dy);
+    let diff = Math.atan2(dy, dx) - plane.th;
+    diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+    plane.th += Math.max(-0.075, Math.min(0.075, diff));
+    const sp = Math.max(1.5, Math.min(7, dist * 0.035));
+    plane.x += Math.cos(plane.th) * sp; plane.y += Math.sin(plane.th) * sp;
+    plane.acc += sp;
+    if (plane.acc > 15) { plane.acc = 0; plane.trail.push({ x: plane.x, y: plane.y, t }); }
+    while (plane.trail.length && t - plane.trail[0].t > 1500) plane.trail.shift();
+
+    fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fctx.clearRect(0, 0, W, H);
+    for (const d of plane.trail) {
+      const age = (t - d.t) / 1500;                 // 0 new → 1 gone
+      fctx.globalAlpha = 0.85 * (1 - age);
+      fctx.fillStyle = "#EAF3FB";
+      fctx.beginPath();
+      fctx.arc(d.x, d.y, 2.2 + 3.4 * age, 0, Math.PI * 2);
+      fctx.fill();
+    }
+    fctx.globalAlpha = 1;
+    fctx.translate(plane.x, plane.y);
+    fctx.rotate(plane.th);
+    fctx.beginPath();
+    fctx.moveTo(13, 0); fctx.lineTo(-10, -9.5); fctx.lineTo(-4.5, 0); fctx.lineTo(-10, 9.5);
+    fctx.closePath();
+    fctx.lineJoin = "round";
+    fctx.fillStyle = "#fff"; fctx.fill();
+    fctx.lineWidth = 1.7; fctx.strokeStyle = "#17293B"; fctx.stroke();
+  };
+
+  build();
+  plane.x = W * 0.78; plane.y = H * 0.2;
+  if (still) { drawSky(0, 0); return; }
+
+  let onScreen = true, visible = true, raf = 0, glow = 0, odd = false;
+  const frame = t => {
+    raf = 0;
+    if (!visible) return;
+    const live = t - lastMove < 2600;
+    glow += ((live ? 1 : 0) - glow) * 0.08;
+    if (live) { sx += (px - sx) * 0.18; sy += (py - sy) * 0.18; }
+    // the sky only needs half the frames; the plane wants all of them
+    if ((odd = !odd)) drawSky(t, glow);
+    drawPlane(t, live);
+    if (stage && !narrow.matches) {
+      cx += (nx - cx) * 0.07; cy += (ny - cy) * 0.07;
+      stage.style.setProperty("--mx", cx.toFixed(3));
+      stage.style.setProperty("--my", cy.toFixed(3));
+    }
+    raf = requestAnimationFrame(frame);
+  };
+  const kick = () => { if (!raf && visible) raf = requestAnimationFrame(frame); };
+  new IntersectionObserver(es => { onScreen = es[0].isIntersecting; visible = onScreen && !document.hidden; kick(); }).observe(hero);
+  document.addEventListener("visibilitychange", () => { visible = onScreen && !document.hidden; kick(); });
+  let rt = 0;
+  new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(build, 120); }).observe(hero);
+  kick();
+})();
 
 
 // ── Nav scroll-spy (single page: light up the current section) ──
