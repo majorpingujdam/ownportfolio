@@ -447,7 +447,7 @@ if (document.body.dataset.page === "project") {
   // of step with the grid below. Video-only entries have no still to show,
   // so they sit this one out.
   const deck = stage.querySelector("[data-hero-work]");
-  let cards = [], wi = 0;
+  let cards = [], wi = 0, list = null, rows = [];
   if (deck && typeof WORK_PROJECTS !== "undefined") {
     const CAT = {
       internship: "internship", product: "product", ai: "ai / ml",
@@ -462,6 +462,18 @@ if (document.body.dataset.page === "project") {
           <figcaption><b>${p.title}</b><i>${CAT[p.category] || p.category}</i></figcaption>
         </figure>`).join("");
     cards = [...deck.children];
+    // the list under the cover: same projects, same order, and it scrolls
+    // so the one on the cover is always the top row
+    list = stage.querySelector("[data-hero-list]");
+    if (list) {
+      list.innerHTML = WORK_PROJECTS.filter(p => p.img || p.poster).slice(0, 8)
+        .map((p, i) => `
+          <li class="${i ? "" : "is-on"}">
+            <img src="${p.img || p.poster}" alt="" loading="lazy" decoding="async">
+            <b>${p.title}</b><i>${CAT[p.category] || p.category}</i>
+          </li>`).join("");
+      rows = [...list.children];
+    }
   }
 
   // On narrow screens the stage is a snapping carousel. Open it on the
@@ -494,6 +506,10 @@ if (document.body.dataset.page === "project") {
       cards[wi].classList.remove("is-on");
       wi = (wi + 1) % cards.length;
       cards[wi].classList.add("is-on");
+      if (rows.length) {
+        rows.forEach((r, i) => r.classList.toggle("is-on", i === wi));
+        list.style.transform = `translateY(${-rows[wi].offsetTop}px)`;
+      }
     }
   }, TICK);
 })();

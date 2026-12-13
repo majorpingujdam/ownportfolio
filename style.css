@@ -3949,3 +3949,144 @@ body[data-page="home"] .nav:not(.is-scrolled) .nav__clock-city { color: rgba(255
   .nav.is-scrolled .nav__home { font-size: 0.95rem; }
   .nav.is-scrolled .nav__links { font-size: 0.82rem; gap: 0.85rem; }
 }
+
+
+/* ---------- Side screens: two real app views, not story frames ---------- */
+.ui { --blue: #2F8CFF; }
+.ui .app__status { height: 2.15rem; }
+.ui__nav {
+  display: grid;
+  grid-template-columns: 1.6rem 1fr 1.6rem;
+  align-items: center;
+  padding: 0.55rem 0.7rem 0.5rem;
+}
+.ui__back {
+  display: grid;
+  place-items: center;
+  width: 1.55rem;
+  height: 1.55rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.09);
+}
+.ui__back svg { width: 0.42rem; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.ui__title { text-align: center; font-size: 0.74rem; font-weight: 600; letter-spacing: -0.015em; }
+.ui__right { justify-self: end; font-size: 0.62rem; font-variant-numeric: tabular-nums; color: var(--blue); }
+
+/* about */
+.ui__body { padding: 0.35rem 0.8rem 0; }
+.ui__h {
+  font-size: 1.22rem;
+  font-weight: 500;
+  line-height: 1.13;
+  letter-spacing: -0.03em;
+  color: #fff;
+  margin-bottom: 0.95rem;
+}
+.ui__sec {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 0.75rem;
+  font-size: 0.7rem;
+  letter-spacing: -0.012em;
+}
+.ui__sec b { font-weight: 500; color: #fff; }
+.ui__sec span { font-size: 0.58rem; color: var(--blue); }
+.ui__chips {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.3rem;
+  margin-top: 0.42rem;
+}
+.ui__chips li {
+  padding: 0.36rem 0;
+  border-radius: 6px;
+  border: 1px solid rgba(47, 140, 255, 0.7);
+  background: rgba(47, 140, 255, 0.1);
+  font-size: 0.55rem;
+  letter-spacing: -0.01em;
+  text-align: center;
+  color: #6FB0FF;
+  transition: background 0.35s var(--ease), color 0.35s var(--ease), border-color 0.35s var(--ease);
+}
+.ui__chips li.is-on { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+/* work */
+.ui__cover {
+  position: relative;
+  margin: 0.2rem 0.6rem 0;
+  aspect-ratio: 1 / 0.92;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+.ui__cover .wcard figcaption { padding: 1.8rem 0.65rem 0.55rem; }
+.ui__listwrap { height: 7.2rem; margin: 0.55rem 0.6rem 0; overflow: hidden; }
+.ui__list { position: relative; list-style: none; transition: transform 0.6s var(--ease); }
+.ui__list li {
+  display: grid;
+  grid-template-columns: 1.7rem 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 0.5rem;
+  align-items: center;
+  height: 2.25rem;
+  margin-bottom: 0.3rem;
+  padding: 0.28rem 0.4rem;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.05);
+  transition: background 0.4s var(--ease);
+}
+.ui__list li.is-on { background: rgba(255, 255, 255, 0.13); }
+.ui__list img { grid-row: 1 / 3; width: 1.7rem; height: 1.7rem; border-radius: 5px; object-fit: cover; background: var(--surface-2); }
+.ui__list b { font-size: 0.6rem; font-weight: 500; letter-spacing: -0.012em; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; align-self: end; }
+.ui__list i { font-style: normal; font-size: 0.5rem; color: var(--ink-3); align-self: start; }
+
+/* ---------- Tools: the skills, as a logo wall under the hero ---------- */
+.tools {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 2.25rem var(--pad) 0;
+  text-align: center;
+}
+.tools__label { font-size: 0.9rem; color: var(--ink-3); margin-bottom: 1.25rem; }
+.tools__grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.75rem;
+}
+.tools__tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  height: 4.75rem;
+  border-radius: var(--r-md);
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 1.02rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  transition: color 0.3s var(--ease), border-color 0.3s var(--ease), background 0.3s var(--ease);
+}
+.tools__tile:hover { color: #fff; border-color: var(--rule-2); background: var(--surface-2); }
+.tools__tile svg {
+  flex: none;
+  width: 1.45rem;
+  height: 1.45rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (max-width: 980px) { .tools__grid { grid-template-columns: repeat(3, 1fr); } .tools__tile { font-size: 0.92rem; } }
+@media (max-width: 560px) {
+  .tools__grid { grid-template-columns: repeat(2, 1fr); gap: 0.5rem; }
+  .tools__tile { height: 3.6rem; font-size: 0.82rem; gap: 0.45rem; }
+  .tools__tile svg { width: 1.15rem; height: 1.15rem; }
+}
