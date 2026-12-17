@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../style.css" />
+  <link rel="stylesheet" href="aiwalker-case.css" />
 </head>
 <body data-page="project">
   <header class="nav">
@@ -44,46 +45,126 @@
         <img loading="lazy" decoding="async" src="../work-2-logo.png" alt="Beijing Ai-Robotics" />
       </div>
 
-      <!-- HOOK -->
-      <section class="cs aw-hook">
-        <p class="cs__eyebrow">why this project</p>
-        <p class="aw-hook__lead">I went there to study the hardware.</p>
-        <div class="cs__prose">
-          <p>
-            At Beijing Ai-Robotics I ran a survey of <strong>103 rehabilitation patients</strong>
-            across regions, expecting complaints about weight, battery life and price. That is
-            what a device company asks about, and it is what I was sent to find.
-          </p>
-          <p>
-            The hardware was fine. Almost every serious problem lived in one unmanaged moment:
-            the day the device went home, and a family member inherited a therapist's job.
-          </p>
-          <p class="aw-hook__turn">
-            I had been benchmarking the wrong thing. So before proposing anything, I went to the
-            published research to find out how big that moment actually is.
-          </p>
-        </div>
-      </section>
-
-      <!-- BACKGROUND -->
       <section class="cs">
-        <p class="cs__eyebrow">background</p>
-        <h2 class="cs__display">What is AiWalker?</h2>
+        <header class="cs__head"><h2 class="cs__label">The first session at home</h2></header>
         <div class="cs__prose">
-          <p>
-            AiWalker is a lower-limb rehabilitation exoskeleton by Beijing Ai-Robotics <span class="cs__zh">(北京大艾机器人)</span> — the device that carried a torch at the 2022 Beijing Winter Olympics — built for SCI, stroke, and cerebral-palsy patients relearning to walk.
-          </p>
-          <p>
-            This project reframes it as a <strong>full-cycle healthcare service</strong>: not a device you buy, but one continuous experience that carries a patient from supervised therapy in the hospital, through the fragile handoff, to independent recovery at home. As China pushes rehabilitation into the home, the hard problem stops being the hardware and becomes the <em>continuity of care</em> around it.
-          </p>
+          <p>In the clinic, a therapist sets up the exoskeleton and supervises the session. At home, a family caregiver inherits the setup, with fewer ways to ask for help.</p>
+          <p>During my internship, I surveyed 103 users across regions and benchmarked more than 20 rehabilitation devices. I also supported the company website's UI and error reporting. The survey informed my focus on the hospital-to-home handoff. The blueprint and mobile experience below are design proposals.</p>
         </div>
       </section>
 
-      <figure class="project__hero" style="margin-top:2rem; transform: scale(0.88); transform-origin: left center;">
-        <img loading="lazy" decoding="async" src="../Photos/Ai-robotics/002.png" alt="Beijing Ai-Robotics exoskeleton" />
-      </figure>
+      <section class="cs" id="mechanical">
+        <header class="cs__head"><h2 class="cs__label">Mechanical renderings</h2></header>
+        <div class="cs__prose"><p>The renderings will show the parts a caregiver needs to recognize during setup, including the frame, attachment points, and controls. Each view will connect a physical interaction to a step in the procedure below.</p></div>
+        <!-- Insert Owen's mechanical renderings here when supplied. -->
+      </section>
+
+      <section class="cs" id="procedure">
+        <header class="cs__head"><h2 class="cs__label">Caregiver procedure mind map</h2></header>
+        <div class="cs__prose"><p>Each branch maps what the caregiver is trying to do, where uncertainty can arise, and what the proposed experience could provide.</p></div>
+        <div class="aw-map">
+          <h3>First home session</h3>
+          <ul>
+            <li><h4>Prepare</h4><p>Find the session plan and identify the equipment. Show the therapist-approved plan and a visual equipment checklist.</p></li>
+            <li><h4>Fit and check</h4><p>Identify each attachment point and confirm the setup. Pair labeled mechanical views with the clinician's instructions. Route uncertainty to help before continuing.</p></li>
+            <li><h4>Run the session</h4><p>Keep the prescribed session and the help pathway in view. Make it easy to pause the walkthrough and contact the care team.</p></li>
+            <li><h4>Finish and follow up</h4><p>Record whether the session was completed and flag anything that needs a clinician's review.</p></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- THE SETUP SEQUENCE -->
+      <section class="cs" id="setup">
+        <p class="cs__eyebrow">the device, up close</p>
+        <h2 class="cs__display">Six minutes that decide the session</h2>
+        <div class="cs__prose">
+          <p>
+            The blueprint says &ldquo;caregiver sets up the device&rdquo; in one cell.
+            This is what sits inside that cell &mdash; the sequence a family member
+            performs every morning, having been handed a manual. Step through it, or
+            click a part of the drawing.
+          </p>
+        </div>
+
+        <div class="awsk" id="aw-sk-root" data-mode="b">
+          <div class="awsk__bar">
+            <div class="awsk__modes" role="group" aria-label="Choose a version">
+              <button type="button" data-m="b" class="is-on" aria-pressed="true">What happens now</button>
+              <button type="button" data-m="a" aria-pressed="false">What home mode does</button>
+            </div>
+            <p class="awsk__hint">Click a part of the sketch</p>
+          </div>
+
+          <div class="awsk__body" id="aw-sk"></div>
+        </div>
+
+        <p class="cs__note">
+          <em>Note:</em> the drawing is a schematic of a generic lower-limb exoskeleton,
+          not a technical illustration of the AiWalker. The left column is what I
+          observed; the right is my proposed home mode, and like the rest of the
+          service layer it is a proposal rather than shipped work.
+        </p>
+      </section>
+
+      <!-- THE SERVICE / BLUEPRINT -->
+      <section class="cs">
+        <p class="cs__eyebrow">service blueprint</p>
+        <h2 class="cs__display">How care stays continuous</h2>
 
 
+        <div class="cs__prose">
+          <p>
+            The blueprint below is the deliverable. Switch between what I observed and
+            what I proposed &mdash; the lanes stay fixed, so what moves is the service,
+            not the diagram.
+          </p>
+        </div>
+
+        <div class="awbp" id="aw-bp-root" data-mode="before">
+          <div class="awbp__bar">
+            <div class="awbp__ctrls" role="group" aria-label="Choose a version of the blueprint">
+              <button type="button" data-mode="before" aria-pressed="true">Before</button>
+              <button type="button" data-mode="after" aria-pressed="false">After</button>
+              <button type="button" data-mode="diff" aria-pressed="false">What changed</button>
+            </div>
+            <ul class="awbp__key" aria-label="Key">
+              <li><span class="awbp__k awbp__k--fail">F</span>failure point</li>
+              <li><span class="awbp__k awbp__k--fix">01</span>my intervention</li>
+            </ul>
+          </div>
+
+          <p class="awbp__note" id="aw-bp-note"></p>
+
+          <div id="aw-bp"></div>
+
+          <p class="awbp__read" id="aw-bp-read" role="status" aria-live="polite" hidden></p>
+
+          <p class="awbp__caption">
+            Read down a column for one moment in the journey, across a row for one
+            actor over time. The rules mark where the service becomes invisible to
+            the person using it.
+          </p>
+        </div>
+
+        <div class="awbp__insight">
+          <p class="awbp__insight-k">the one that matters</p>
+          <p class="awbp__insight-t">
+            Caregiver onboarding sits in <strong>phase 02, not phase 03</strong>.
+            You cannot train someone on the day they leave &mdash; by discharge the
+            room is busy, the patient is anxious and nobody is listening. The
+            intervention has to land while the therapist is still in the room and
+            the device is still the clinic&rsquo;s problem.
+          </p>
+        </div>
+
+        <figure class="project__hero" style="margin-top:2rem;">
+          <img loading="lazy" decoding="async" src="../Photos/Ai-robotics/003.png" alt="Ai-Robotics service blueprint photo" />
+        </figure>
+      </section>
+
+
+      <details class="aw-research">
+        <summary>Background research and sources</summary>
       <!-- SECONDARY RESEARCH 01: SCALE -->
       <section class="cs" id="scale">
         <p class="cs__eyebrow">secondary research 01 &middot; scale</p>
@@ -283,237 +364,6 @@
         </p>
       </section>
 
-      <!-- THE PROBLEM -->
-      <section class="cs">
-        <p class="cs__eyebrow">identifying the problem</p>
-        <h2 class="cs__display">Where the full cycle breaks</h2>
-        <div class="cs__cols">
-          <div class="cs__col">
-            <span class="cs__col-num">01</span>
-            <h3>The Handoff Gap</h3>
-            <p>Operating knowledge lives in the clinic. It doesn't travel home with the device — a manual can't replace a therapist standing beside you.</p>
-          </div>
-          <div class="cs__col">
-            <span class="cs__col-num">02</span>
-            <h3>Untrained Operators</h3>
-            <p>Overnight, the daily operator changes from a trained therapist to a family caregiver who has never set up a medical device in their life.</p>
-          </div>
-          <div class="cs__col">
-            <span class="cs__col-num">03</span>
-            <h3>Care Goes Dark</h3>
-            <p>Once home, no one sees progress or setbacks until the next clinic visit — if there even is one. Recovery happens unobserved.</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- THE USER -->
-      <section class="cs">
-        <p class="cs__eyebrow">the user</p>
-        <h2 class="cs__display">Who are the users?</h2>
-        <div class="cs__prose">
-          <p>
-            One device, two very different people, at two very different moments. A <strong>recovering patient</strong> who was never meant to operate medical hardware — and a <strong>family caregiver</strong> who inherits that job the day they leave the hospital, with a therapist watching from a distance, if at all.
-          </p>
-          <p>
-            To ground the service I ran a <strong>103-user multi-region survey</strong>, mapping where people actually dropped off. The pain wasn't the walking — it was everything around it once the professionals were gone.
-          </p>
-        </div>
-      </section>
-
-      <!-- USER PERSONAS -->
-      <section class="cs">
-        <p class="cs__eyebrow">user personas</p>
-        <h2 class="cs__display">Specific Categories</h2>
-        <div class="cs__cols">
-          <div class="cs__col">
-            <span class="cs__col-tag">the patient</span>
-            <h3>Recovering, Alone</h3>
-            <p><em>"In the hospital a therapist was always there. At home I'm scared I'll use it wrong and set my recovery back."</em></p>
-          </div>
-          <div class="cs__col">
-            <span class="cs__col-tag">the caregiver</span>
-            <h3>Suddenly Responsible</h3>
-            <p><em>"I'm not trained, but I'm the one strapping it on every morning. It has to be impossible to get wrong."</em></p>
-          </div>
-          <div class="cs__col">
-            <span class="cs__col-tag">the therapist</span>
-            <h3>Out of Sight</h3>
-            <p><em>"Once they go home I lose visibility. I need to see progress and step in before a small problem becomes a setback."</em></p>
-          </div>
-        </div>
-      </section>
-
-      <!-- COMPETITIVE ANALYSIS -->
-      <section class="cs">
-        <p class="cs__eyebrow">competitive analysis</p>
-        <h2 class="cs__display">How does the market solve it?</h2>
-        <div class="cs__prose">
-          <p>
-            I benchmarked <strong>20+ competing rehabilitation devices and companies</strong>. Almost every one competes on the same axis: more motors, finer sensors, smarter gait algorithms. The race is a hardware race.
-          </p>
-          <p>
-            Almost no one designs the <strong>service</strong> around the device once it leaves the clinic — onboarding, home-mode simplicity, remote check-ins, a way back to a professional when something goes wrong. That absence is the opportunity: the gap isn't another hardware spec, it's the <em>service wrapper nobody had built</em>.
-          </p>
-        </div>
-        <div class="cs__ba">
-          <div class="cs__ba-box cs__ba-box--before">
-            <span class="cs__ba-label">The market</span>
-            <p>Hardware-first — competing on specs.</p>
-          </div>
-          <div class="cs__ba-box cs__ba-box--after">
-            <span class="cs__ba-label">The opening</span>
-            <p>Service-first — competing on continuity of care.</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- MY ROLE -->
-      <section class="cs">
-        <p class="cs__eyebrow">my role</p>
-        <h2 class="cs__display">Product Service Design Assistant</h2>
-        <div class="cs__prose" style="font-size:0.95rem;">
-          <p>
-            <strong>User Research.</strong> Led the 103-user multi-region survey to pinpoint where patients dropped off — turning scattered frustration into a pattern the team could act on.
-          </p>
-          <p>
-            <strong>Product Experience.</strong> Managed the main-site UI and error-reporting pipeline, diagnosing bugs and converting live friction data into actionable design signals.
-          </p>
-          <p>
-            <strong>Market Research.</strong> Benchmarked 20+ competing devices — finding the gap wasn't in hardware, but in the service wrapper nobody had built.
-          </p>
-        </div>
-
-        <div style="display:flex; gap:1.5rem; margin-top:2rem;">
-          <figure style="flex:1; margin:0; border-radius:12px; overflow:hidden;">
-            <img loading="lazy" decoding="async" src="../Photos/Ai-robotics/Ai-robotics-1.jpg" alt="Ai-Robotics field photo 1" style="width:100%; height:100%; object-fit:cover; display:block;" />
-          </figure>
-          <figure style="flex:1; margin:0; border-radius:12px; overflow:hidden;">
-            <img loading="lazy" decoding="async" src="../Photos/Ai-robotics/Ai-robotics-2.jpg" alt="Ai-Robotics field photo 2" style="width:100%; height:100%; object-fit:cover; display:block;" />
-          </figure>
-          <figure style="flex:1; margin:0; border-radius:12px; overflow:hidden;">
-            <img loading="lazy" decoding="async" src="../Photos/Ai-robotics/Ai-robotics-3.jpg" alt="Ai-Robotics field photo 3" style="width:100%; height:100%; object-fit:cover; display:block;" />
-          </figure>
-        </div>
-      </section>
-
-      <!-- THE SERVICE / BLUEPRINT -->
-      <section class="cs">
-        <p class="cs__eyebrow">service blueprint</p>
-        <h2 class="cs__display">How care stays continuous</h2>
-
-
-        <div class="cs__prose">
-          <p>
-            The blueprint below is the deliverable. Switch between what I observed and
-            what I proposed &mdash; the lanes stay fixed, so what moves is the service,
-            not the diagram.
-          </p>
-        </div>
-
-        <div class="awbp" id="aw-bp-root" data-mode="before">
-          <div class="awbp__bar">
-            <div class="awbp__ctrls" role="group" aria-label="Choose a version of the blueprint">
-              <button type="button" data-mode="before" aria-pressed="true">Before</button>
-              <button type="button" data-mode="after" aria-pressed="false">After</button>
-              <button type="button" data-mode="diff" aria-pressed="false">What changed</button>
-            </div>
-            <ul class="awbp__key" aria-label="Key">
-              <li><span class="awbp__k awbp__k--fail">F</span>failure point</li>
-              <li><span class="awbp__k awbp__k--fix">01</span>my intervention</li>
-            </ul>
-          </div>
-
-          <p class="awbp__note" id="aw-bp-note"></p>
-
-          <div id="aw-bp"></div>
-
-          <p class="awbp__read" id="aw-bp-read" role="status" aria-live="polite" hidden></p>
-
-          <p class="awbp__caption">
-            Read down a column for one moment in the journey, across a row for one
-            actor over time. The rules mark where the service becomes invisible to
-            the person using it.
-          </p>
-        </div>
-
-        <div class="awbp__insight">
-          <p class="awbp__insight-k">the one that matters</p>
-          <p class="awbp__insight-t">
-            Caregiver onboarding sits in <strong>phase 02, not phase 03</strong>.
-            You cannot train someone on the day they leave &mdash; by discharge the
-            room is busy, the patient is anxious and nobody is listening. The
-            intervention has to land while the therapist is still in the room and
-            the device is still the clinic&rsquo;s problem.
-          </p>
-        </div>
-
-        <figure class="project__hero" style="margin-top:2rem;">
-          <img loading="lazy" decoding="async" src="../Photos/Ai-robotics/003.png" alt="Ai-Robotics service blueprint photo" />
-        </figure>
-      </section>
-
-
-      <!-- THE SETUP SEQUENCE -->
-      <section class="cs" id="setup">
-        <p class="cs__eyebrow">the device, up close</p>
-        <h2 class="cs__display">Six minutes that decide the session</h2>
-        <div class="cs__prose">
-          <p>
-            The blueprint says &ldquo;caregiver sets up the device&rdquo; in one cell.
-            This is what sits inside that cell &mdash; the sequence a family member
-            performs every morning, having been handed a manual. Step through it, or
-            click a part of the drawing.
-          </p>
-        </div>
-
-        <div class="awsk" id="aw-sk-root" data-mode="b">
-          <div class="awsk__bar">
-            <div class="awsk__modes" role="group" aria-label="Choose a version">
-              <button type="button" data-m="b" class="is-on" aria-pressed="true">What happens now</button>
-              <button type="button" data-m="a" aria-pressed="false">What home mode does</button>
-            </div>
-            <p class="awsk__hint">Click a part of the sketch</p>
-          </div>
-
-          <div class="awsk__body" id="aw-sk"></div>
-        </div>
-
-        <p class="cs__note">
-          <em>Note:</em> the drawing is a schematic of a generic lower-limb exoskeleton,
-          not a technical illustration of the AiWalker. The left column is what I
-          observed; the right is my proposed home mode, and like the rest of the
-          service layer it is a proposal rather than shipped work.
-        </p>
-      </section>
-
-      <!-- REFLECTIONS -->
-      <section class="cs">
-        <p class="cs__eyebrow">reflections</p>
-        <h2 class="cs__display">What the project changed</h2>
-
-        <div class="cs__ba">
-          <div class="cs__ba-box cs__ba-box--before">
-            <span class="cs__ba-label">Before</span>
-            <p>"Which hardware feature do we add next?"</p>
-          </div>
-          <div class="cs__ba-box cs__ba-box--after">
-            <span class="cs__ba-label">After</span>
-            <p>"How do we keep care continuous once the patient goes home?"</p>
-          </div>
-        </div>
-
-        <div class="cs__prose">
-          <p>
-            "The product failed" is usually "the service didn't catch the person" — asymmetry between roles, amplified at a handoff, landing on the most vulnerable user.
-          </p>
-        </div>
-
-        <p class="cs__note">
-          <em>Note:</em> the blueprint, personas, and four touchpoints are my design synthesis based on the research — honestly stated as <em>"research delivered, service proposed."</em>
-        </p>
-      </section>
-
-
       <!-- SOURCES -->
       <section class="cs" id="sources">
         <p class="cs__eyebrow">sources</p>
@@ -571,6 +421,30 @@
         </p>
       </section>
 
+      </details>
+
+      <section class="cs" id="mobile">
+        <header class="cs__head"><h2 class="cs__label">Mobile UX concept</h2></header>
+        <div class="cs__prose"><p>The caregiver reviews the care plan, steps through setup, and records the session. This is an untested interface concept for following clinician-provided instructions.</p></div>
+        <ol class="aw-mobile">
+          <li>
+            <p class="cs__eyebrow">Plan</p><h3>Today's session</h3>
+            <p>Review the care plan and preparation checklist before beginning.</p>
+            <a href="#mobile-setup">Review setup &rarr;</a>
+          </li>
+          <li id="mobile-setup">
+            <p class="cs__eyebrow">Setup</p><h3>Check the fit</h3>
+            <p>Use the labeled equipment views alongside your therapist's setup instructions. If you're unsure, pause and contact the care team.</p>
+            <a href="#mobile-summary">Review session &rarr;</a>
+          </li>
+          <li id="mobile-summary">
+            <p class="cs__eyebrow">Summary</p><h3>How did it go?</h3>
+            <p>Record whether you completed the session and any setup issues you want to discuss with your therapist.</p>
+            <a href="#mobile">Back to the plan &uarr;</a>
+          </li>
+        </ol>
+        <div class="cs__prose"><p><strong>Next validation.</strong> In a simulated session without an active device, observe whether caregivers can identify the correct hardware view, find help when uncertain, and report a session issue. Use the results to revise the labels and flow.</p></div>
+      </section>
     </article>
   </main>
 

@@ -1,0 +1,18 @@
+.aw-map { margin-block: 2rem; }
+.aw-map > h3 { width: fit-content; margin: 0 auto; padding: .75rem 1.2rem; border: 1px solid var(--steel); border-radius: .75rem; }
+.aw-map ul, .aw-mobile { list-style: none; display: grid; gap: 1rem; margin: 1.5rem 0 2rem; }
+.aw-map ul { grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--rule-2); padding-top: 1rem; }
+.aw-map li, .aw-mobile li { padding: clamp(1rem, 2vw, 1.75rem); background: var(--surface); border: 1px solid var(--rule-2); border-radius: .75rem; }
+.aw-map li { border-top-color: var(--steel); }
+.aw-map li p, .aw-mobile li p { color: var(--ink-2); margin: .55rem 0; }
+.aw-research { margin: 2rem 0; border-block: 1px solid var(--rule-2); }
+.aw-research summary { padding-block: 1rem; font-weight: 600; }
+.aw-mobile { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.aw-mobile li { min-height: 17rem; display: flex; flex-direction: column; border-radius: 1.4rem; scroll-margin-top: 6rem; }
+.aw-mobile a { margin-top: auto; padding: .7rem; background: var(--ink); color: var(--bg); border-radius: .6rem; text-align: center; }
+.aw-mobile li:target { border-color: var(--steel); }
+@media (max-width: 720px) {
+  .aw-map ul, .aw-mobile { grid-template-columns: 1fr; }
+  .aw-mobile li { min-height: 0; }
+  .aw-mobile a { margin-top: .8rem; }
+}
