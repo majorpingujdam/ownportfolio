@@ -128,7 +128,8 @@ document.addEventListener("click", e => {
   // bring the work section to the top, just under the fixed nav
   const work = document.getElementById("work");
   if (work) {
-    const y = work.getBoundingClientRect().top + window.scrollY;
+    const navH = (document.querySelector(".nav")?.offsetHeight || 0) + 8;
+    const y = work.getBoundingClientRect().top + window.scrollY - navH;
     window.scrollTo({ top: y, behavior: "smooth" });
   }
 });
@@ -174,7 +175,7 @@ const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)
 
 if (!prefersReducedMotion && "IntersectionObserver" in window) {
   const revealTargets = document.querySelectorAll(
-    ".hero__media, .hero__hello, .hero__intro, .page-band, .intro__image, .intro__text > *, .home-intro, .pov, .vig, .skills__group, .contact__big, .contact__links, .contact-page > *, .resume__head, .resume__section, .project__head, .project__hero, .cs"
+    ".hero__media, .hero__hello, .hero__intro, .page-band, .intro__image, .intro__text > *, .home-intro, .work__head, .card, .pov, .vig, .skills__group, .contact__big, .contact__links, .contact-page > *, .resume__head, .resume__section, .project__head, .project__hero, .cs"
   );
   revealTargets.forEach(el => el.classList.add("reveal"));
 
@@ -454,14 +455,12 @@ if (document.body.dataset.page === "project") {
       internship: "internship", product: "product", ai: "ai / ml",
       generative: "gen art", gaming: "gaming",
     };
-    const featured = WORK_PROJECTS.slice(0, VISIBLE_COUNT);
-    const preview = p => p.artwork === "byd"
-      ? '<span class="byd-art" aria-hidden="true">BYD</span>'
-      : `<img src="${p.img || p.poster}" alt="" decoding="async">`;
-    deck.innerHTML = featured
+    deck.innerHTML = WORK_PROJECTS
+      .filter(p => p.img || p.poster).slice(0, 8)
       .map((p, i) => `
         <figure class="wcard${i ? "" : " is-on"}">
-          ${preview(p)}
+          <img src="${p.img || p.poster}" alt="" width="${p.w}" height="${p.h}"
+               loading="lazy" decoding="async">
           <figcaption><b>${p.title}</b><i>${CAT[p.category] || p.category}</i></figcaption>
         </figure>`).join("");
     cards = [...deck.children];
@@ -469,10 +468,10 @@ if (document.body.dataset.page === "project") {
     // so the one on the cover is always the top row
     list = stage.querySelector("[data-hero-list]");
     if (list) {
-      list.innerHTML = featured
+      list.innerHTML = WORK_PROJECTS.filter(p => p.img || p.poster).slice(0, 8)
         .map((p, i) => `
           <li class="${i ? "" : "is-on"}">
-            ${preview(p)}
+            <img src="${p.img || p.poster}" alt="" loading="lazy" decoding="async">
             <b>${p.title}</b><i>${CAT[p.category] || p.category}</i>
           </li>`).join("");
       rows = [...list.children];
@@ -585,8 +584,7 @@ if (document.body.dataset.page === "project") {
       for (let k = 0; k < cols; k++, i++) {
         const x = k * STEP + (j & 1 ? STEP / 2 : 0) - STEP, y = j * ROW - ROW;
         const a = cloud(x, y);
-        const clearing = Math.max(0, 1 - Math.abs(x / W - .5) * 2.8) * Math.max(0, 1 - y / H * 1.8);
-        const c = Math.min(1, Math.max(0, (a - 0.01 - clearing * .38) / 0.06));
+        const c = Math.min(1, Math.max(0, (a - 0.01) / 0.06));
         // light falls from the upper left: a point with open sky that way
         // is lit, a point with more cloud that way sits in shade
         const lit = Math.min(1, Math.max(0, 0.6 + (a - cloud(x - 14, y - 34)) * 6));
@@ -696,32 +694,24 @@ if (document.body.dataset.page === "project") {
 })();
 
 
-// Scroll the gallery out of the phone stage, keeping the anchor untransformed.
-(function galleryMotion() {
-  const work = document.getElementById("work");
-  const hero = document.querySelector(".hero");
-  if (!work || !hero) return;
-  const gallery = work.querySelector(".gallery");
-  const link = document.querySelector('.nav__links a[href="#work"]');
-  const motion = matchMedia("(prefers-reduced-motion: no-preference)");
-  let previous;
-  function update() {
-    const top = work.getBoundingClientRect().top;
-    link.classList.toggle("is-active", top <= innerHeight * 0.35);
-    const depth = motion.matches ? Math.min(1, Math.max(0, top / innerHeight)) : 0;
-    if (depth === previous) return;
-    previous = depth;
-    const progress = 1 - depth;
-    hero.style.opacity = 1 - progress * progress;
-    hero.style.transform = progress ? `perspective(1400px) translateZ(${-220 * progress}px) rotateX(${6 * progress}deg)` : "";
-    gallery.style.transform = depth ? `perspective(1500px) translateZ(${-650 * depth}px) rotateX(${-24 * depth}deg)` : "";
-    gallery.style.borderRadius = `${36 * depth}px`;
-  }
-  window.addEventListener("scroll", update, { passive: true });
-  window.addEventListener("resize", update);
-  motion.addEventListener("change", update);
-  update();
-})();
+// ── Nav scroll-spy (single page: light up the current section) ──
+const spySections = document.querySelectorAll("main > section[id]");
+const spyLinks = new Map(
+  [...document.querySelectorAll('.nav__links a[href^="#"]')]
+    .map(a => [a.getAttribute("href").slice(1), a])
+);
+if (spySections.length && spyLinks.size && "IntersectionObserver" in window) {
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      spyLinks.forEach(a => a.classList.remove("is-active"));
+      const link = spyLinks.get(e.target.id);
+      if (link) link.classList.add("is-active");
+    });
+  }, { rootMargin: "-45% 0px -50% 0px" });
+  spySections.forEach(s => spy.observe(s));
+}
+
 
 // ── Page fade transitions (internal links) ─────────────────────
 document.addEventListener("click", e => {
