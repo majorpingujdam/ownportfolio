@@ -3,6 +3,15 @@
 // projects.html. Each page only needs <section class="work" data-work></section>
 // and must load this file before script.js.
 
+const WORK_FILTERS = [
+  { val: "all",        label: "All" },
+  { val: "internship", label: "Internship" },
+  { val: "product",    label: "Product" },
+  { val: "ai",         label: "AI / ML / NLP" },
+  { val: "generative", label: "Generative Art" },
+  { val: "gaming",     label: "Gaming" },
+];
+
 // How many projects the grid shows before "see more" unfolds the rest.
 const VISIBLE_COUNT = 8;
 
@@ -97,13 +106,30 @@ const WORK_PROJECTS = [
     return `<img src="${esc(p.img)}" alt="${esc(p.alt)}" width="${p.w}" height="${p.h}"${pos} loading="lazy" decoding="async" />`;
   };
 
+  // category value → human label, shown on each card's top row
+  const CAT_LABEL = Object.fromEntries(WORK_FILTERS.map(f => [f.val, f.label]));
   // offset "paper" block colors, cycled per card
   // Cold accents: the one piece of colour on a near-black page, so they are
   // kept desaturated and blue-leaning rather than poster-bright.
   const PALETTE = ["#6E8CA8", "#4F6FA6", "#8A82B5", "#A8795F", "#3F8F89",
                    "#5C8A6B", "#9A8A55", "#5A6E9E"];
 
-  const heading = '<header class="work__head"><h2 class="work__head-title">work</h2></header>';
+  // clickable category labels (friendly words → WORK_PROJECTS categories)
+  const CATS = [
+    { val: "internship", label: "internships" },
+    { val: "product",    label: "products" },
+    { val: "ai",         label: "ai" },
+    { val: "generative", label: "art" },
+    { val: "gaming",     label: "games" },
+  ];
+  const filterHtml = `
+    <header class="work__head">
+      <button type="button" class="work__head-title is-active" data-val="all" aria-label="Show all work">work</button>
+      <div class="work__cats" role="group" aria-label="Filter work by type">
+        ${CATS.map(c => `<button type="button" class="work__cat" data-val="${c.val}">${esc(c.label)}</button>`)
+              .join('<span class="work__cat-sep" aria-hidden="true">·</span>')}
+      </div>
+    </header>`;
 
   // projects aren't public yet — lock the cards so clicks don't open them
   const LOCKED = false;
@@ -117,22 +143,23 @@ const WORK_PROJECTS = [
   const gridHtml = `
     <ol class="grid" id="work-grid" data-folded>
       ${WORK_PROJECTS.map((p, i) => `
-        <li class="card${i >= VISIBLE_COUNT ? " card--extra" : ""}" style="--card-accent:${PALETTE[i % PALETTE.length]}">
+        <li class="card${i >= VISIBLE_COUNT ? " card--extra" : ""}" data-category="${p.category}" style="--card-accent:${PALETTE[i % PALETTE.length]}">
           ${LOCKED
             ? `<div class="card__link is-locked" role="link" aria-disabled="true" aria-label="${esc(p.title)} — in progress">`
             : `<a href="${esc(p.href)}" class="card__link">`}
             <span class="card__shadow" aria-hidden="true"></span>
             <div class="card__inner">
+              <div class="card__date">${esc(CAT_LABEL[p.category] || p.category)}</div>
               <h3 class="card__title">${esc(p.title)}</h3>
-              <div class="card__panel">
-                ${media(p)}${LOCKED ? lockBadge + `<span class="card__soon">in progress</span>` : (p.locked ? badge("passcode") : "")}
-                <div class="card__foot">${esc(p.desc)}</div>
-              </div>
+              <div class="card__panel">${media(p)}${LOCKED ? lockBadge + `<span class="card__soon">in progress</span>` : (p.locked ? badge("passcode") : "")}</div>
+              <div class="card__foot">${esc(p.desc)}</div>
             </div>
           ${LOCKED ? `</div>` : `</a>`}
         </li>`).join("")}
     </ol>`;
 
+  // The fold only applies to the unfiltered grid: picking a category always
+  // shows every project in it, however far down the list they sit.
   const foldHtml = hidden ? `
     <div class="work__fold">
       <button type="button" class="work__fold-btn" data-fold aria-expanded="false"
@@ -142,5 +169,5 @@ const WORK_PROJECTS = [
       </button>
     </div>` : "";
 
-  mounts.forEach(m => { m.innerHTML = heading + gridHtml + foldHtml; });
+  mounts.forEach(m => { m.innerHTML = filterHtml + gridHtml + foldHtml; });
 })();

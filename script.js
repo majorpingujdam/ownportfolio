@@ -61,21 +61,82 @@ if (navEl) {
 }
 
 
-// Expand or collapse the additional work cards.
-const foldButton = document.querySelector("[data-fold]");
-if (foldButton) {
-  const grid = document.getElementById("work-grid");
-  const label = foldButton.querySelector("[data-fold-label]");
-  const count = foldButton.querySelector("[data-fold-count]");
-  const extra = count.textContent;
-  foldButton.addEventListener("click", () => {
-    const folded = grid.toggleAttribute("data-folded");
-    foldButton.setAttribute("aria-expanded", String(!folded));
-    label.textContent = folded ? "see more" : "show less";
-    count.textContent = folded ? extra : "\u2191";
-    if (folded) foldButton.scrollIntoView({ block: "nearest" });
+// ── Work filter: clickable category labels ─────────────────────
+// "work" shows everything; each label filters to its category (click the
+// active one again to clear). Matching cards reflow to the top of the grid
+// and the work section scrolls up under the fixed nav.
+let currentFilter = "all";
+// the unfiltered grid starts folded to its first few projects
+let expanded = false;
+
+// The fold is only ever applied to the full list. Filtering to a category
+// shows every project in it, however far down the list those sit — otherwise
+// picking "games" could turn up nothing at all.
+const applyFold = () => {
+  const grid = document.querySelector(".grid");
+  const fold = document.querySelector(".work__fold");
+  if (!grid) return;
+  const folded = !expanded && currentFilter === "all";
+  grid.toggleAttribute("data-folded", folded);
+  if (fold) fold.hidden = currentFilter !== "all";
+
+  const btn = document.querySelector("[data-fold]");
+  if (!btn) return;
+  btn.setAttribute("aria-expanded", expanded ? "true" : "false");
+  const label = btn.querySelector("[data-fold-label]");
+  const count = btn.querySelector("[data-fold-count]");
+  const extra = document.querySelectorAll(".card--extra").length;
+  if (label) label.textContent = expanded ? "show less" : "see more";
+  if (count) count.textContent = expanded ? "↑" : String(extra);
+};
+
+const applyFilter = val => {
+  document.querySelectorAll(".grid .card").forEach(card => {
+    card.hidden = val !== "all" && card.dataset.category !== val;
   });
-}
+  document.querySelectorAll(".work__cat").forEach(b =>
+    b.classList.toggle("is-active", b.dataset.val === val));
+  document.querySelector(".work__head-title")
+    ?.classList.toggle("is-active", val === "all");
+  applyFold();
+};
+
+document.addEventListener("click", e => {
+  const fold = e.target.closest("[data-fold]");
+  if (fold) {
+    expanded = !expanded;
+    applyFold();
+    // folding back up drops the page out from under you; follow the button
+    if (!expanded) {
+      const el = document.querySelector(".work__fold");
+      if (el) {
+        const y = el.getBoundingClientRect().top + window.scrollY
+                - window.innerHeight + el.offsetHeight + 48;
+        window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+      }
+    }
+    return;
+  }
+
+  const btn = e.target.closest(".work__cat, .work__head-title");
+  if (!btn) return;
+  const val = btn.dataset.val;
+  // clicking the active category again clears back to all
+  currentFilter = (val !== "all" && val === currentFilter) ? "all" : val;
+  applyFilter(currentFilter);
+
+  // bring the work section to the top, just under the fixed nav
+  const work = document.getElementById("work");
+  if (work) {
+    const navH = (document.querySelector(".nav")?.offsetHeight || 0) + 8;
+    const y = work.getBoundingClientRect().top + window.scrollY - navH;
+    window.scrollTo({ top: y, behavior: "smooth" });
+  }
+});
+
+// the grid is rendered folded; let the control say so from the start
+applyFold();
+
 
 // ── IKEA insight toggle ─────────────────────────────────────────
 const toggle = document.getElementById("insight-toggle");
